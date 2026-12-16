@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Santa's Sack Catch</title>
+<style>
+  html,body{margin:0;height:100%;background:#0b1430;overflow:hidden;touch-action:none;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  canvas{display:block;width:100vw;height:100vh}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  let W, H, DPR;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  addEventListener('resize', resize); resize();
+
+  // ---------- state ----------
+  const S = Math.min(W, H) / 400;             // scale unit so it looks right on phones and desktops
+  let state = 'start', score = 0, lives = 3, level = 1, best = 0;
+  let items = [], parts = [], pops = [], shake = 0, spawnT = 0;
+  const sack = { x: W / 2, tx: W / 2, w: 0, h: 0, squash: 0 };
+  const snow = Array.from({ length: 140 }, () => ({
+    x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.4 + 0.6,
+    s: Math.random() * 30 + 20, d: Math.random() * Math.PI * 2 }));
+  const COLORS = [['#e63946', '#ffd166'], ['#2a9d8f', '#f1faee'], ['#8338ec', '#ffbe0b'],
+                  ['#3a86ff', '#ff006e'], ['#ff8c42', '#2b2d42'], ['#06d6a0', '#ef476f']];
+
+  function speed() { return 1 + (level - 1) * 0.22; }
+
+  function reset() {
+    score = 0; lives = 3; level = 1; items = []; parts = []; pops = []; spawnT = 0.4;
+    sack.x = sack.tx = W / 2; state = 'play';
+  }
+
+  // ---------- input (mouse + touch) ----------
+  function aim(e) { sack.tx = e.clientX; }
+  cv.addEventListener('pointermove', aim);
+  cv.addEventListener('pointerdown', e => { aim(e); if (state !== 'play') reset(); });
+  addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') sack.tx -= 60 * S;
+    if (e.key === 'ArrowRight') sack.tx += 60 * S;
+    if (e.key === ' ' && state !== 'play') reset();
+  });
+
+  // ---------- spawning ----------
+  function spawn() {
+    const coal = Math.random() < Math.min(0.18 + level * 0.03, 0.4);
+    const size = (coal ? 20 : 26 + Math.random() * 8) * S;
+    items.push({ coal, x: size + Math.random() * (W - size * 2), y: -size, size,
+      vy: (150 + Math.random() * 60) * S * speed(), rot: Math.random() * 6, vr: (Math.random() - .5) * 3,
+      col: COLORS[Math.floor(Math.random() * COLORS.length)] });
+  }
+
+  function burst(x, y, cols, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (60 + Math.random() * 220) * S;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120 * S, life: 1,
+        c: cols[i % cols.length], r: (2 + Math.random() * 3) * S });
+    }
+  }
+
+  // ---------- update ----------
+  function update(dt) {
+    for (const f of snow) {
+      f.y += f.s * dt; f.x += Math.sin(f.d += dt) * 10 * dt;
+      if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+    }
+    sack.w = 92 * S; sack.h = 70 * S;
+    sack.tx = Math.max(sack.w / 2, Math.min(W - sack.w / 2, sack.tx));
+    sack.x += (sack.tx - sack.x) * Math.min(1, dt * 14);
+    sack.squash *= Math.pow(0.02, dt);
+
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * S * dt; p.life -= dt * 1.4; }
+    parts = parts.filter(p => p.life > 0);
+    for (const p of pops) { p.y -= 60 * S * dt; p.life -= dt * 1.2; }
+    pops = pops.filter(p => p.life > 0);
+    shake *= Math.pow(0.001, dt);
+    if (state !== 'play') return;
+
+    spawnT -= dt;
+    if (spawnT <= 0) { spawn(); spawnT = Math.max(0.28, 0.85 - level * 0.07) * (0.7 + Math.random() * 0.6); }
+
+    const mouthY = H - 40 * S - sack.h * 0.78, mouthW = sack.w * 0.78;
+    for (const it of items) {
+      it.y += it.vy * dt; it.rot += it.vr * dt;
+      if (!it.done && it.y + it.size * 0.4 > mouthY && it.y < mouthY + 24 * S && Math.abs(it.x - sack.x) < mouthW / 2) {
+        it.done = true; sack.squash = 1;
+        if (it.coal) {
+          lives--; shake = 14 * S; burst(it.x, mouthY, ['#2b2b2b', '#555', '#888'], 18);
+          pops.push({ x: it.x, y: mouthY - 20 * S, t: 'COAL!', c: '#9aa4b2', life: 1 });
+          if (lives <= 0) { state = 'over'; best = Math.max(best, score); }
+        } else {
+          score++; burst(it.x, mouthY, [it.col[0], it.col[1], '#fff'], 22);
+          pops.push({ x: it.x, y: mouthY - 20 * S, t: '+1', c: '#ffd166', life: 1 });
+          if (score % 10 === 0) { level++; pops.push({ x: W / 2, y: H * 0.38, t: 'FASTER!', c: '#ff4d6d', life: 1.4, big: 1 }); }
+        }
+      }
+      if (it.y > H + it.size) it.done = true;
+    }
+    items = items.filter(it => !it.done);
+  }
+
+  // ---------- drawing ----------
+  function roundRect(x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+  function drawPresent(it) {
+    const s = it.size; ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(Math.sin(it.rot) * 0.35);
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 10 * S; ctx.shadowOffsetY = 4 * S;
+    ctx.fillStyle = it.col[0]; roundRect(-s / 2, -s / 2, s, s, 5 * S); ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = it.col[1]; ctx.fillRect(-s * 0.09, -s / 2, s * 0.18, s); ctx.fillRect(-s / 2, -s * 0.09, s, s * 0.18);
+    ctx.beginPath(); ctx.ellipse(-s * 0.18, -s / 2 - s * 0.08, s * 0.2, s * 0.12, -0.5, 0, 7);
+    ctx.ellipse(s * 0.18, -s / 2 - s * 0.08, s * 0.2, s * 0.12, 0.5, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; roundRect(-s / 2 + 3 * S, -s / 2 + 3 * S, s * 0.35, s * 0.22, 3 * S); ctx.fill();
+    ctx.restore();
+  }
+  function drawCoal(it) {
+    const s = it.size; ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.rot);
+    ctx.shadowColor = 'rgba(255,80,40,.55)'; ctx.shadowBlur = 14 * S;
+    ctx.fillStyle = '#1f1f24'; ctx.beginPath();
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, r = s * (0.45 + (i % 2) * 0.12); ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(-s * 0.15, -s * 0.15, s * 0.12, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function drawSack() {
+    const { x, w, h } = sack, base = H - 40 * S, q = sack.squash;
+    ctx.save(); ctx.translate(x, base); ctx.scale(1 + q * 0.12, 1 - q * 0.1);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, 4 * S, w * 0.55, 10 * S, 0, 0, 7); ctx.fill();
+    const g = ctx.createLinearGradient(-w / 2, 0, w / 2, 0); g.addColorStop(0, '#7a4a24'); g.addColorStop(.5, '#a8683a'); g.addColorStop(1, '#6b3f1e');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-w * 0.42, -h * 0.78);
+    ctx.quadraticCurveTo(-w * 0.62, -h * 0.2, -w * 0.4, 0); ctx.lineTo(w * 0.4, 0);
+    ctx.quadraticCurveTo(w * 0.62, -h * 0.2, w * 0.42, -h * 0.78); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#5a3418'; ctx.beginPath(); ctx.ellipse(0, -h * 0.78, w * 0.42, 9 * S, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = '#e63946'; ctx.lineWidth = 6 * S; ctx.beginPath(); ctx.moveTo(-w * 0.44, -h * 0.66); ctx.lineTo(w * 0.44, -h * 0.66); ctx.stroke();
+    ctx.fillStyle = '#ffd166'; ctx.font = `800 ${18 * S}px system-ui`; ctx.textAlign = 'center'; ctx.fillText('★', 0, -h * 0.3);
+    ctx.restore();
+  }
+  function draw() {
+    const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
+    ctx.save(); ctx.translate(sx, sy);
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1430'); g.addColorStop(.6, '#1d2b64'); g.addColorStop(1, '#3a3f86');
+    ctx.fillStyle = g; ctx.fillRect(-20, -20, W + 40, H + 40);
+    ctx.fillStyle = '#fff7d6'; ctx.shadowColor = '#fff3b0'; ctx.shadowBlur = 40 * S;
+    ctx.beginPath(); ctx.arc(W * 0.8, H * 0.14, 34 * S, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.fillStyle = '#0f1a3d';
+    for (let i = 0; i < 7; i++) { const tx = (i + 0.3) * W / 6.2, th = (70 + (i * 37) % 50) * S;
+      ctx.beginPath(); ctx.moveTo(tx, H - 40 * S - th); ctx.lineTo(tx - th * 0.38, H - 40 * S); ctx.lineTo(tx + th * 0.38, H - 40 * S); ctx.fill(); }
+    ctx.fillStyle = '#eef4ff'; ctx.beginPath(); ctx.moveTo(0, H - 46 * S);
+    for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H - 46 * S + Math.sin(x * 0.02) * 6 * S); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    for (const it of items) it.coal ? drawCoal(it) : drawPresent(it);
+    drawSack();
+    for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#fff';
+    for (const f of snow) { ctx.globalAlpha = 0.5 + f.r / 6; ctx.beginPath(); ctx.arc(f.x, f.y, f.r * S * 0.9, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center';
+    for (const p of pops) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c;
+      ctx.font = `900 ${(p.big ? 44 : 24) * S}px system-ui`; ctx.fillText(p.t, p.x, p.y); }
+    ctx.globalAlpha = 1; ctx.restore();
+
+    // HUD
+    ctx.fillStyle = 'rgba(255,255,255,.12)'; roundRect(14 * S, 14 * S, 120 * S, 44 * S, 14 * S); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = `800 ${22 * S}px system-ui`;
+    ctx.fillText('🎁 ' + score, 28 * S, 44 * S);
+    ctx.textAlign = 'right'; ctx.font = `800 ${22 * S}px system-ui`; ctx.fillStyle = '#ff4d6d';
+    ctx.fillText('♥'.repeat(Math.max(0, lives)) + '♡'.repeat(3 - Math.max(0, lives)), W - 20 * S, 44 * S);
+    ctx.fillStyle = 'rgba(255,255,255,.7)'; ctx.font = `700 ${13 * S}px system-ui`; ctx.fillText('LEVEL ' + level, W - 20 * S, 64 * S);
+
+    if (state !== 'play') {
+      ctx.fillStyle = 'rgba(8,12,30,.55)'; ctx.fillRect(0, 0, W, H);
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = `900 ${38 * S}px system-ui`;
+      ctx.fillText(state === 'start' ? "Santa's Sack" : 'Game over', W / 2, H * 0.38);
+      ctx.font = `700 ${18 * S}px system-ui`; ctx.fillStyle = '#ffd166';
+      ctx.fillText(state === 'start' ? 'Catch presents. Dodge coal.' : `Score ${score} · Best ${best}`, W / 2, H * 0.38 + 36 * S);
+      ctx.fillStyle = '#fff'; ctx.font = `800 ${20 * S}px system-ui`; ctx.fillText('Tap to play', W / 2, H * 0.5);
+    }
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    update(dt); draw(); requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
