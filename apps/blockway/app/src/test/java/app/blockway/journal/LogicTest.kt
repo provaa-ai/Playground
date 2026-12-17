@@ -103,7 +103,7 @@ class LogicTest {
             listOf(app.blockway.journal.screentime.AppUsage("g", "Block game", 43 * 60_000L)))
         val mail = Digest.build(s, day, usage, listOf(usage), includeWeek = false)
         assertTrue(mail.subject, mail.subject.startsWith("Aarav's log, Thu 17 Dec: 1 study trip, 1 topic needs help"))
-        listOf("Unlike fractions", "make the bottoms the same", "1 of 4", "Lost in the cave", "Could use your help",
+        listOf("Blockway ${BuildConfig.VERSION_NAME}", "Unlike fractions", "make the bottoms the same", "1 of 4", "Lost in the cave", "Could use your help",
             "Worksheet &lt;hard&gt;", "leaves are kitchens", "Games", "Block game", "1 h 48 m").forEach {
             assertTrue("missing $it", mail.html.contains(it))
         }

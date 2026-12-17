@@ -76,13 +76,20 @@ If the phone was off at 8 pm, the email goes out the next time the phone has int
 
 **Keep the Sunday backup emails.** Uninstalling the app or clearing its data deletes everything on the phone. To restore, use **Restore from a backup file** in the grown-ups area and pick the `.json` file.
 
-## Updating the app later
+## Updates
 
-An update must be signed with the same key (`release.jks` and `keystore.properties`). Keep both files somewhere safe and private, such as a password manager or a private drive folder. If they are lost, an update would require uninstalling first, which deletes his data unless you restore a backup.
+Updates work the same way as Spent: the release repo holds `Blockway.apk` and `version.json`. When he opens Blockway, it checks for a newer version:
+
+- **The first update:** he taps **Update now** on the blue card at camp. He allows "Allow from this source" for Blockway once, then taps Update on the screen Android shows.
+- **After that:** on Android 12, updates usually install by themselves when he opens the app. They never install during a mining trip.
+
+To publish an update, run `./publish.sh <release-repo-checkout> "what's new"`. Raise `versionCode` first. The public APK is built without the family settings file, so no email address or PIN goes into the public repo. Settings already on his phone stay through updates.
+
+Every update must be signed with the same key (`release.jks` and `keystore.properties`). Keep both files safe and private. If they are lost, the app can't update and must be reinstalled, which deletes his data unless you restore a backup.
 
 ## Privacy
 
 - His data stays in one file inside the app. Android backup and cloud copy are turned off.
-- The app's only network connection is to `smtp.gmail.com`, over an encrypted connection, to send the email.
+- The app connects to two places only, both encrypted: `smtp.gmail.com` to send the email, and the family's GitHub release repo to download updates. The update check reads two files and uploads nothing.
 - The Gmail app password is stored encrypted with the phone's hardware keystore.
 - The grown-ups PIN is stored only as a salted hash.

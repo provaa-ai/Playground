@@ -30,8 +30,10 @@ android {
         applicationId = "app.blockway.journal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
+        // Where updates come from: <owner>/<repo> holding Blockway.apk and version.json on main.
+        buildConfigField("String", "UPDATE_REPO", "\"panchajanyachoudhury-horakaa/blockway-app\"")
         buildConfigField("String", "PRESET_PARENT_EMAIL", preset("parentEmail"))
         buildConfigField("String", "PRESET_SENDER_EMAIL", preset("senderEmail"))
         buildConfigField("String", "PRESET_PIN_SALT", preset("pinSalt"))

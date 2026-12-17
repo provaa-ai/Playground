@@ -19,6 +19,18 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Alarms.catchUp(this)
+        checkForUpdate()
+    }
+
+    /** Looks for a new version; installs straight away when Android allows it without a prompt. */
+    private fun checkForUpdate() {
+        val ctx = applicationContext
+        Thread {
+            val r = app.blockway.journal.update.Updater.check(ctx) ?: return@Thread
+            val idle = app.blockway.journal.data.Store.get(ctx).value.activeTrip == null
+            if (idle && !app.blockway.journal.update.Updater.busy.value && app.blockway.journal.update.Updater.canUpdateSilently(ctx))
+                app.blockway.journal.update.Updater.install(ctx, r)
+        }.start()
     }
 
     /** Leaving for another app mid-trip pauses the trip (turning the screen off does not). */

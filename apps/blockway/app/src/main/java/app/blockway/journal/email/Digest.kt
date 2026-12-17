@@ -132,11 +132,11 @@ object Digest {
         if (crafted.isNotEmpty()) h.append(p("<span style=\"color:#4a556b\">Gear crafted so far: ${crafted.size}. Current tool: ${esc(Game.currentTool(s))}.</span>"))
 
         h.append("""<div style="border-top:2px solid #eef1f6;margin-top:12px;padding-top:10px;font-size:13px;color:#4a556b"><b style="color:#1a2130">Tonight's nudge for you:</b> ${esc(tips[Math.floorMod(date.toEpochDay().toInt(), tips.size)])}</div>""")
-        h.append("""<div style="font-size:12px;color:#4a556b;margin-top:12px">Sent straight from his phone to your two inboxes only. He knows you get this email.</div>""")
+        h.append("""<div style="font-size:12px;color:#4a556b;margin-top:12px">Sent straight from his phone to you only. He knows you get this email. Blockway ${app.blockway.journal.BuildConfig.VERSION_NAME}.</div>""")
         h.append("</div></div></body></html>")
 
         if (includeWeek) t.appendLine().appendLine("A backup of his progress is attached.")
-        t.appendLine().appendLine("Sent straight from his phone to your two inboxes only. He knows you get this email.")
+        t.appendLine().appendLine("Sent straight from his phone to you only. He knows you get this email. Blockway ${app.blockway.journal.BuildConfig.VERSION_NAME}.")
         return Mail(subject, t.toString(), h.toString())
     }
 

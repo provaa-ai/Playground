@@ -23,3 +23,10 @@ class JsonTest {
         assertEquals(s, Json.decode(Json.encode(s)))
     }
 }
+
+class UpdaterTest {
+    @Test fun readsTheSameVersionFileAsTheFamilysOtherApps() {
+        val r = app.blockway.journal.update.Updater.parse("""{"versionCode":4,"versionName":"1.3","apk":"Blockway.apk","notes":"New companion hats"}""")
+        assertEquals(4, r.versionCode); assertEquals("1.3", r.versionName); assertEquals("Blockway.apk", r.apk); assertEquals("New companion hats", r.notes)
+    }
+}

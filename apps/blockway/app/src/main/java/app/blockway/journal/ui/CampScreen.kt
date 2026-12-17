@@ -68,6 +68,20 @@ fun CampScreen(s: AppState, nav: Nav) {
                 }
             }
 
+            val update by app.blockway.journal.update.Updater.available.collectAsState()
+            val updStatus by app.blockway.journal.update.Updater.status.collectAsState()
+            val updBusy by app.blockway.journal.update.Updater.busy.collectAsState()
+            update?.let { r ->
+                Panel(border = C.blue, bg = C.blueBg) {
+                    T("New Blockway ${r.versionName}!", head(18.sp, C.blue))
+                    if (r.notes.isNotBlank()) T(r.notes, body(14.sp, 700))
+                    updStatus?.let { T(it, body(13.sp, 700, C.muted)) }
+                    BigButton(if (updBusy) "Updating..." else "Update now", color = C.blue, edge = Color(0xFF2D7FAA), height = 48.dp, enabled = !updBusy) {
+                        Thread { app.blockway.journal.update.Updater.install(ctx, r) }.start()
+                    }
+                }
+            }
+
             if (boost != null) {
                 Panel(border = C.blue, bg = C.blueBg) {
                     T("A grown-up left you a boost!", head(18.sp, C.blue))
