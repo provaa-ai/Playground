@@ -219,12 +219,19 @@ function draw(t) {
   aura.addColorStop(0, `rgba(150,180,255,${0.18 + swirl * 0.12})`); aura.addColorStop(1, 'rgba(150,180,255,0)');
   g.fillStyle = aura; g.beginPath(); g.arc(baseX, baseY, R * 1.7, 0, 7); g.fill();
 
-  const ox = baseX + globe.x, oy = baseY + globe.y;
+  // the whole snow globe (glass + base) moves and tilts as one object
+  const tilt = Math.max(-0.22, Math.min(0.22, globe.x / R * 0.35));
+  const pivotX = baseX + globe.x, pivotY = baseY + R * 1.33 + globe.y * 0.4;
+  // floor shadow stays on the table and stretches as the globe sways
+  g.fillStyle = 'rgba(0,0,0,0.5)';
+  g.beginPath(); g.ellipse(baseX + globe.x * 0.8, baseY + R * 1.38, R * 0.9 + Math.abs(globe.x) * 0.3, R * 0.07, 0, 0, 7); g.fill();
+  g.save();
+  g.translate(pivotX, pivotY); g.rotate(tilt); g.translate(-baseX, -(baseY + R * 1.33));
+  const ox = baseX, oy = baseY + globe.y * 0.6;
 
-  // wooden base (follows the globe a little)
-  const bx = baseX + globe.x * 0.3, top = baseY + R * 0.85 + globe.y * 0.3;
+  // wooden base
+  const bx = baseX, top = oy + R * 0.85;
   const tw = R * 1.2, bw = R * 1.5, bh = R * 0.48;
-  g.fillStyle = 'rgba(0,0,0,0.5)'; g.beginPath(); g.ellipse(bx, top + bh + R * 0.05, bw * 0.6, R * 0.07, 0, 0, 7); g.fill();
   const wood = g.createLinearGradient(bx - bw / 2, 0, bx + bw / 2, 0);
   wood.addColorStop(0, '#2f160a'); wood.addColorStop(0.35, '#874722'); wood.addColorStop(0.6, '#a65e2f'); wood.addColorStop(1, '#2c1408');
   g.fillStyle = wood; g.beginPath(); g.moveTo(bx - tw / 2, top); g.lineTo(bx + tw / 2, top); g.lineTo(bx + bw / 2, top + bh); g.lineTo(bx - bw / 2, top + bh); g.closePath(); g.fill();
@@ -278,6 +285,7 @@ function draw(t) {
   g.restore();
   g.strokeStyle = 'rgba(225,238,255,0.65)'; g.lineWidth = Math.max(1.5, R * 0.006);
   g.beginPath(); g.arc(ox, oy, R, 0, 7); g.stroke();
+  g.restore();
 }
 
 // ---------------- globe spring ----------------
@@ -299,7 +307,7 @@ cv.addEventListener('pointerdown', e => {
 cv.addEventListener('pointermove', e => {
   if (!dragging) return;
   const dx = e.clientX - px, dy = e.clientY - py; px = e.clientX; py = e.clientY;
-  globe.x = Math.max(-R * 0.3, Math.min(R * 0.3, globe.x + dx * 0.7));
+  globe.x = Math.max(-R * 0.35, Math.min(R * 0.35, globe.x + dx * 0.7));
   globe.y = Math.max(-R * 0.2, Math.min(R * 0.2, globe.y + dy * 0.7));
   globe.vx = dx * 0.4; globe.vy = dy * 0.4;
   const speed = Math.hypot(dx, dy);
