@@ -59,6 +59,15 @@ fun CampScreen(s: AppState, nav: Nav) {
                 }
             }
 
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            if (!app.blockway.journal.email.DigestSender.isConfigured(ctx)) {
+                Panel(border = C.orange) {
+                    T("Your evening log can't be sent yet", head(18.sp, C.orange))
+                    T("Connect your Gmail so your parents get your log.", body(14.sp, 700, C.muted))
+                    BigButton("Connect Gmail", color = C.orange, edge = C.orangeDark, height = 48.dp) { nav.go(Screen.Connect) }
+                }
+            }
+
             if (boost != null) {
                 Panel(border = C.blue, bg = C.blueBg) {
                     T("A grown-up left you a boost!", head(18.sp, C.blue))

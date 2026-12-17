@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import app.blockway.journal.data.*
@@ -68,6 +70,12 @@ class ScreensTest {
     @Test fun workshop() = shot("7_workshop") { s, n -> WorkshopScreen(s, n) }
     @Test fun parentGate() = shot("8_parent_pin") { s, n -> ParentScreen(s, n) }
     @Test fun parent() = shot("9_parent") { s, n -> ParentScreen(s, n, startUnlocked = true) }
+    @Test fun gmailConnect() = shot("11_setup_gmail", AppState()) { _, n ->
+        androidx.compose.foundation.layout.Column(Modifier.padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { GmailConnect(n.store, {}) }
+    }
+    @Test fun phoneSwitches() = shot("12_setup_switches", AppState()) { _, _ ->
+        androidx.compose.foundation.layout.Column(Modifier.padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { PhoneSwitches {} }
+    }
     @Test fun onboarding() = shot("0_onboarding", AppState()) { _, n -> Onboarding(n.store) }
     @Test fun celebration() = shot("10_celebration") { _, _ -> CelebrationOverlay(Celebration("Ore found!", "+2 Maths ore for your Frost fox", C.lime, 2, levelUp = 4)) {} }
 }

@@ -178,7 +178,7 @@ private fun ParentSettings(s: AppState, nav: Nav) {
                 scope.launch {
                     val err = withContext(Dispatchers.IO) { DigestSender.send(ctx, today, test = true) }
                     busy = false
-                    message = err?.let { "Test email failed: $it" } ?: "Test email sent to both parents. Check your inboxes."
+                    message = err?.let { "Test email failed: $it" } ?: "Test email sent. Check the inbox."
                 }
             }
         }

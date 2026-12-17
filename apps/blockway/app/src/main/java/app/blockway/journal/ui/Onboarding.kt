@@ -22,6 +22,7 @@ fun Onboarding(store: Store) {
     var pin1 by remember { mutableStateOf("") }
     var pin2 by remember { mutableStateOf("") }
     val s by store.state.collectAsState()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
@@ -49,7 +50,17 @@ fun Onboarding(store: Store) {
                     }
                     T("That's how they know when to help and when to cheer. Nothing goes anywhere else.", body(15.sp, 700))
                 }
-                BigButton("Got it. Hand to a grown-up") { step = 3 }
+                if (isPreset) BigButton("Got it") { applyPreset(store); step = 4 }
+                else BigButton("Got it. Hand to a grown-up") { step = 3 }
+            }
+            4 -> GmailConnect(store, onDone = { step = 5 })
+            5 -> PhoneSwitches {
+                applyPreset(store)
+                store.update {
+                    it.copy(onboarded = true, installDate = it.installDate.ifBlank { LocalDate.now().toString() },
+                        settings = it.settings.copy(childName = name.trim()), xp = it.xp + 5)
+                }
+                app.blockway.journal.alarms.Alarms.scheduleDigest(ctx)
             }
             else -> {
                 T(if (pin1.length < 4) "Grown-up: choose a 4-digit PIN" else "Type the PIN again", head(24.sp), align = TextAlign.Center)

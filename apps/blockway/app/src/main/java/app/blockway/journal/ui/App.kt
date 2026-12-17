@@ -33,6 +33,7 @@ sealed class Screen {
     data object ScreenTime : Screen()
     data object Workshop : Screen()
     data class Parent(val unlocked: Boolean = false) : Screen()
+    data object Connect : Screen()
 }
 
 data class Celebration(val title: String, val line: String, val color: Color, val cubes: Int, val levelUp: Int? = null)
@@ -57,7 +58,7 @@ fun BlockwayRoot(store: Store) {
     // Right after first-run setup, take the grown-up straight to email setup.
     var wasOnboarded by remember { mutableStateOf(state.onboarded) }
     LaunchedEffect(state.onboarded) {
-        if (state.onboarded && !wasOnboarded) stack = listOf(Screen.Camp, Screen.Parent(unlocked = true))
+        if (state.onboarded && !wasOnboarded && !isPreset) stack = listOf(Screen.Camp, Screen.Parent(unlocked = true))
         wasOnboarded = state.onboarded
     }
     val screen = stack.last()
@@ -72,6 +73,7 @@ fun BlockwayRoot(store: Store) {
             Screen.ScreenTime -> ScreenTimeScreen(state, nav)
             Screen.Workshop -> WorkshopScreen(state, nav)
             is Screen.Parent -> ParentScreen(state, nav, screen.unlocked)
+            Screen.Connect -> ConnectScreen(nav)
         }
         party?.let { CelebrationOverlay(it) { party = null } }
     }

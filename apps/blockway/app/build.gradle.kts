@@ -14,6 +14,14 @@ val keystoreProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// Family settings built into the APK: preset.properties (never committed) holds
+// parentEmail, senderEmail, pinSalt and pinHash. Without it the app asks for everything on first run.
+val presetProps = Properties().apply {
+    val f = rootProject.file("preset.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+fun preset(key: String) = "\"" + presetProps.getProperty(key, "").replace("\"", "") + "\""
+
 android {
     namespace = "app.blockway.journal"
     compileSdk = 36
@@ -22,8 +30,12 @@ android {
         applicationId = "app.blockway.journal"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
+        buildConfigField("String", "PRESET_PARENT_EMAIL", preset("parentEmail"))
+        buildConfigField("String", "PRESET_SENDER_EMAIL", preset("senderEmail"))
+        buildConfigField("String", "PRESET_PIN_SALT", preset("pinSalt"))
+        buildConfigField("String", "PRESET_PIN_HASH", preset("pinHash"))
     }
 
     signingConfigs {
@@ -51,7 +63,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
 
     testOptions {
         unitTests {
