@@ -73,7 +73,7 @@ fun CampScreen(s: AppState, nav: Nav) {
             val updBusy by app.blockway.journal.update.Updater.busy.collectAsState()
             update?.let { r ->
                 Panel(border = C.blue, bg = C.blueBg) {
-                    T("New Blockway ${r.versionName}!", head(18.sp, C.blue))
+                    T("New Duggu's Journal ${r.versionName}!", head(18.sp, C.blue))
                     if (r.notes.isNotBlank()) T(r.notes, body(14.sp, 700))
                     updStatus?.let { T(it, body(13.sp, 700, C.muted)) }
                     BigButton(if (updBusy) "Updating..." else "Update now", color = C.blue, edge = Color(0xFF2D7FAA), height = 48.dp, enabled = !updBusy) {
@@ -167,7 +167,7 @@ fun CampScreen(s: AppState, nav: Nav) {
                     border = if (logged) C.orange else C.border) {
                     T(if (logged) "Campfire lit" else "Campfire", body(13.sp, 700, if (logged) C.orange else C.muted))
                     T(if (logged) "Today's log is done" else "Write today's log", body(14.sp, 800))
-                    T("Mum and Dad see it at ${timeLabel(st.sendHour, st.sendMinute)}", body(12.sp, 700, C.muted))
+                    T("Your parents see it at ${timeLabel(st.sendHour, st.sendMinute)}", body(12.sp, 700, C.muted))
                 }
             }
         }

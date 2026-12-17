@@ -61,7 +61,7 @@ object Game {
         "I can explain it to a friend",
     )
     fun ratingTip(r: Int): String = when (r) {
-        1 -> "Good call. A recall quest for this topic comes back tomorrow, worth bonus ore. Mum and Dad will know to help."
+        1 -> "Good call. A recall quest for this topic comes back tomorrow, worth bonus ore. Your parents will know to help."
         2 -> "Nice and honest. A recall quest for this topic comes back in 2 days, worth bonus ore."
         3 -> "Great. In 3 days a recall quest will ask you to explain it again, to check it stuck."
         else -> "Awesome. In a week a recall quest will ask you to prove it."

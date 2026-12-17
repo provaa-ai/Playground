@@ -51,7 +51,7 @@ fun ScreenTimeScreen(s: AppState, nav: Nav) {
             if (!access && today == null) {
                 Panel(border = C.purple) {
                     T("Screen time is switched off", head(18.sp))
-                    T("A grown-up needs to turn on Usage access for Blockway once. It's in the Grown-ups area.", body(14.sp, 700, C.muted))
+                    T("A grown-up needs to turn on Usage access for Duggu's Journal once. It's in the Grown-ups area.", body(14.sp, 700, C.muted))
                 }
             } else if (!loaded) {
                 T("Counting...", body(15.sp, 700, C.muted))
@@ -70,7 +70,7 @@ fun ScreenTimeScreen(s: AppState, nav: Nav) {
                         val rest = 1f - today.apps.take(5).sumOf { it.ms }.toFloat() / maxOf(targetMs, today.totalMs)
                         if (rest > 0.005f) Spacer(Modifier.weight(rest))
                     }
-                    T(if (left > 0) "${ScreenTime.fmt(left)} of daylight left for play. Target agreed with Mum and Dad."
+                    T(if (left > 0) "${ScreenTime.fmt(left)} of daylight left for play. Target agreed with your parents."
                       else "The sun has set on today's target. Tomorrow is a new day.", body(14.sp, 700, C.muted))
                 }
                 SectionTitle("Where it went")

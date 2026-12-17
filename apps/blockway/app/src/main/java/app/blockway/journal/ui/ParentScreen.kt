@@ -118,7 +118,7 @@ private fun ParentSettings(s: AppState, nav: Nav) {
             val restored = Json.decode(text)
             nav.store.replace(restored.copy(settings = restored.settings.copy(pinHash = st.pinHash, pinSalt = st.pinSalt), activeTrip = null))
             "Backup restored."
-        }.getOrElse { "That file isn't a Blockway backup." }
+        }.getOrElse { "That file isn't a Duggu's Journal backup." }
     }
 
     fun saveSettings() {
@@ -144,7 +144,7 @@ private fun ParentSettings(s: AppState, nav: Nav) {
             Check("Usage access on (for screen time)", access)
             Check("PIN set", st.pinHash.isNotBlank())
             if (!access) GhostButton("Open Usage access settings", Modifier.fillMaxWidth()) { ctx.startActivity(ScreenTime.accessIntent(ctx)) }
-            GhostButton("Battery settings (let Blockway run at 8 pm)", Modifier.fillMaxWidth()) {
+            GhostButton("Battery settings (let Duggu's Journal run at 8 pm)", Modifier.fillMaxWidth()) {
                 runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
             val last = s.digests.entries.maxByOrNull { it.key }
@@ -161,9 +161,9 @@ private fun ParentSettings(s: AppState, nav: Nav) {
             Field(name, { name = it.take(20) }, label = "Child's first name")
             Field(mail1, { mail1 = it }, label = "Parent email 1", keyboard = KeyboardType.Email)
             Field(mail2, { mail2 = it }, label = "Parent email 2", keyboard = KeyboardType.Email)
-            T("Sending account. Use a separate Gmail account just for Blockway: turn on 2-Step Verification for it, then create an app password at myaccount.google.com/apppasswords and type the 16 letters below.",
+            T("Sending account. Use a separate Gmail account just for Duggu's Journal: turn on 2-Step Verification for it, then create an app password at myaccount.google.com/apppasswords and type the 16 letters below.",
                 body(13.sp, 700, C.muted))
-            Field(sender, { sender = it }, label = "Blockway's Gmail address", keyboard = KeyboardType.Email)
+            Field(sender, { sender = it }, label = "The app's Gmail address", keyboard = KeyboardType.Email)
             Field(password, { password = it }, password = true, keyboard = KeyboardType.Password,
                 label = if (hasPw) "App password (saved, type to replace)" else "App password (16 letters)")
             Stepper("Email time", timeLabel(hour, minute),
@@ -205,7 +205,7 @@ private fun ParentSettings(s: AppState, nav: Nav) {
         // ---- Backup ----
         Panel {
             T("Backup", head(18.sp))
-            T("Every Sunday's email includes a backup file of his progress. If Blockway is ever reinstalled, restore it here.", body(13.sp, 700, C.muted))
+            T("Every Sunday's email includes a backup file of his progress. If Duggu's Journal is ever reinstalled, restore it here.", body(13.sp, 700, C.muted))
             GhostButton("Restore from a backup file", Modifier.fillMaxWidth()) { restore.launch(arrayOf("application/json", "application/octet-stream", "*/*")) }
         }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Publishes a Blockway update, the same way as the family's other apps:
-# the release repo holds Blockway.apk and version.json on main, and the app on his phone picks them up.
+# Publishes a Duggu's Journal update, the same way as the family's other apps:
+# the release repo holds DuggusJournal.apk and version.json on main, and the app on his phone picks them up.
 #
 #   ./publish.sh /path/to/release-repo-checkout "What's new, in one line"
 #
@@ -23,10 +23,10 @@ fi
 moved=""; if [ -f preset.properties ]; then mv preset.properties preset.properties.off; moved=1; fi
 trap '[ -n "$moved" ] && mv preset.properties.off preset.properties' EXIT
 ./gradlew -q :app:assembleRelease
-cp app/build/outputs/apk/release/app-release.apk "$REPO/Blockway.apk"
-if unzip -p "$REPO/Blockway.apk" 'classes*.dex' | grep -aq '@gmail.com'; then echo "Personal email found in public APK: stopping"; exit 1; fi
-python3 -c 'import json,sys;json.dump({"versionCode":int(sys.argv[1]),"versionName":sys.argv[2],"apk":"Blockway.apk","notes":sys.argv[3]},open(sys.argv[4],"w"))' \
+cp app/build/outputs/apk/release/app-release.apk "$REPO/DuggusJournal.apk"
+if unzip -p "$REPO/DuggusJournal.apk" 'classes*.dex' | grep -aq '@gmail.com'; then echo "Personal email found in public APK: stopping"; exit 1; fi
+python3 -c 'import json,sys;json.dump({"versionCode":int(sys.argv[1]),"versionName":sys.argv[2],"apk":"DuggusJournal.apk","notes":sys.argv[3]},open(sys.argv[4],"w"))' \
   "$code" "$name" "$NOTES" "$REPO/version.json"
-git -C "$REPO" add Blockway.apk version.json
-git -C "$REPO" commit -q -m "Blockway $name: $NOTES"
-echo "Committed Blockway $name in $REPO. Push it to publish."
+git -C "$REPO" add DuggusJournal.apk version.json
+git -C "$REPO" commit -q -m "Duggus Journal $name: $NOTES"
+echo "Committed version $name in $REPO. Push it to publish."

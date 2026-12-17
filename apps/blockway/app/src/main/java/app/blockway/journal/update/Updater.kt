@@ -16,9 +16,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import org.json.JSONObject
 
 /**
- * Updates the same way as the family's other apps: a GitHub repo holds Blockway.apk and version.json.
+ * Updates the same way as the family's other apps: a GitHub repo holds DuggusJournal.apk and version.json.
  * The app only reads those two files; it sends nothing. Android refuses any APK not signed with
- * Blockway's own key, so a changed file can't replace the app.
+ * the app's own key, so a changed file can't replace the app.
  */
 object Updater {
     data class Release(val versionCode: Int, val versionName: String, val apk: String, val notes: String)
@@ -35,7 +35,7 @@ object Updater {
     val enabled get() = BuildConfig.UPDATE_REPO.isNotBlank()
 
     fun parse(json: String): Release = JSONObject(json).let {
-        Release(it.getInt("versionCode"), it.optString("versionName"), it.optString("apk", "Blockway.apk"), it.optString("notes"))
+        Release(it.getInt("versionCode"), it.optString("versionName"), it.optString("apk", "DuggusJournal.apk"), it.optString("notes"))
     }
 
     private fun get(url: String): HttpsURLConnection = (URL(url).openConnection() as HttpsURLConnection).apply {
@@ -57,7 +57,7 @@ object Updater {
         return available.value
     }
 
-    /** True when Android lets Blockway update itself without asking (it installed the last update itself). */
+    /** True when Android lets Duggu's Journal update itself without asking (it installed the last update itself). */
     fun canUpdateSilently(ctx: Context): Boolean {
         if (Build.VERSION.SDK_INT < 31) return false
         val installer = runCatching { ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName }.getOrNull()
@@ -67,7 +67,7 @@ object Updater {
     /** Downloads and installs. Call off the main thread. Returns false if the child must first allow installs. */
     fun install(ctx: Context, r: Release): Boolean {
         if (!ctx.packageManager.canRequestPackageInstalls()) {
-            status.value = "First let Blockway install its own updates: switch on \"Allow from this source\", come back and tap Update again."
+            status.value = "First let Duggu's Journal install its own updates: switch on \"Allow from this source\", come back and tap Update again."
             ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             return false
         }

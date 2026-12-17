@@ -54,11 +54,11 @@ fun GmailConnect(store: Store, onDone: () -> Unit, laterLabel: String = "I'll do
     var ok by remember { mutableStateOf(false) }
 
     T("Connect your Gmail", head(28.sp))
-    T("Blockway sends your evening log from your own Gmail. Google needs a special 16-letter app password for this. Your normal Gmail password won't work here, and you should never type it into this app.",
+    T("Duggu's Journal sends your evening log from your own Gmail. Google needs a special 16-letter app password for this. Your normal Gmail password won't work here, and you should never type it into this app.",
         body(15.sp, 700, C.muted))
     Panel {
         T("1.  Make sure 2-Step Verification is on for your Google account (Google Account, then Security).", body(14.sp, 700))
-        T("2.  Open the app-password page, sign in, type the name Blockway and tap Create.", body(14.sp, 700))
+        T("2.  Open the app-password page, sign in, type the name Duggu's Journal and tap Create.", body(14.sp, 700))
         T("3.  Copy the 16 letters Google shows and paste them below.", body(14.sp, 700))
         GhostButton("Open the app-password page", Modifier.fillMaxWidth()) {
             runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://myaccount.google.com/apppasswords")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -93,12 +93,12 @@ fun PhoneSwitches(onDone: () -> Unit) {
     T("Two switches on your phone", head(28.sp))
     Panel(border = if (access) C.lime else C.border) {
         T((if (access) "Done: " else "1.  ") + "Screen time", head(18.sp, if (access) C.lime else C.text))
-        T("Lets Blockway show you where your phone time goes. In the list, find Blockway and switch it on, then come back.", body(14.sp, 700, C.muted))
+        T("Lets Duggu's Journal show you where your phone time goes. In the list, find Duggu's Journal and switch it on, then come back.", body(14.sp, 700, C.muted))
         if (!access) GhostButton("Open Usage access", Modifier.fillMaxWidth()) { ctx.startActivity(ScreenTime.accessIntent(ctx)) }
     }
     Panel {
-        T("2.  Let Blockway wake up at night", head(18.sp))
-        T("So the evening email goes out on time. Tap below, find Blockway and choose No restrictions. Then in Settings, Apps, Manage apps, Blockway, turn on Autostart.",
+        T("2.  Let Duggu's Journal wake up at night", head(18.sp))
+        T("So the evening email goes out on time. Tap below, find Duggu's Journal and choose No restrictions. Then in Settings, Apps, Manage apps, Duggu's Journal, turn on Autostart.",
             body(14.sp, 700, C.muted))
         GhostButton("Open battery settings", Modifier.fillMaxWidth()) {
             runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

@@ -64,7 +64,7 @@ object Digest {
             t.appendLine("Pulled off track by: ${journal.distractions.joinToString().ifBlank { "-" }}")
         }
         t.appendLine().appendLine("SCREEN TIME (target ${s.settings.screenTargetMin / 60} h ${s.settings.screenTargetMin % 60} m)")
-        if (usage == null) t.appendLine("Usage access is not switched on for Blockway on his phone.")
+        if (usage == null) t.appendLine("Usage access is not switched on for Duggu's Journal on his phone.")
         else usage.apps.take(6).forEach { t.appendLine("${it.label}: ${ScreenTime.fmt(it.ms)}") }
 
         // ---------- HTML ----------
@@ -112,7 +112,7 @@ object Digest {
         }
 
         section(h, "Screen time (target ${s.settings.screenTargetMin / 60} h ${s.settings.screenTargetMin % 60} m)")
-        if (usage == null) h.append(p("Usage access isn't switched on for Blockway on his phone, so there is no screen-time data."))
+        if (usage == null) h.append(p("Usage access isn't switched on for Duggu's Journal on his phone, so there is no screen-time data."))
         else {
             val over = usage.totalMs > target
             h.append(p("Total <b>${ScreenTime.fmt(usage.totalMs)}</b>, ${if (over) "<span style=\"color:#a3470a\">over</span>" else "under"} target."))
@@ -127,16 +127,16 @@ object Digest {
             section(h, "This week")
             h.append(p("Study days: ${wk.map { it.date }.distinct().size} of ${Game.WEEKLY_GOAL_DAYS} (goal). Minutes by subject: " +
                 s.subjects.joinToString { sub -> "${esc(sub.name)} ${wk.filter { it.subjectId == sub.id }.sumOf { it.focusedSec } / 60}" } + "."))
-            h.append(p("A backup of his Blockway progress is attached. If the app is ever reinstalled, restore it from the Grown-ups area."))
+            h.append(p("A backup of his Duggu's Journal progress is attached. If the app is ever reinstalled, restore it from the Grown-ups area."))
         }
         if (crafted.isNotEmpty()) h.append(p("<span style=\"color:#4a556b\">Gear crafted so far: ${crafted.size}. Current tool: ${esc(Game.currentTool(s))}.</span>"))
 
         h.append("""<div style="border-top:2px solid #eef1f6;margin-top:12px;padding-top:10px;font-size:13px;color:#4a556b"><b style="color:#1a2130">Tonight's nudge for you:</b> ${esc(tips[Math.floorMod(date.toEpochDay().toInt(), tips.size)])}</div>""")
-        h.append("""<div style="font-size:12px;color:#4a556b;margin-top:12px">Sent straight from his phone to you only. He knows you get this email. Blockway ${app.blockway.journal.BuildConfig.VERSION_NAME}.</div>""")
+        h.append("""<div style="font-size:12px;color:#4a556b;margin-top:12px">Sent straight from his phone to you only. He knows you get this email. Duggu's Journal ${app.blockway.journal.BuildConfig.VERSION_NAME}.</div>""")
         h.append("</div></div></body></html>")
 
         if (includeWeek) t.appendLine().appendLine("A backup of his progress is attached.")
-        t.appendLine().appendLine("Sent straight from his phone to you only. He knows you get this email. Blockway ${app.blockway.journal.BuildConfig.VERSION_NAME}.")
+        t.appendLine().appendLine("Sent straight from his phone to you only. He knows you get this email. Duggu's Journal ${app.blockway.journal.BuildConfig.VERSION_NAME}.")
         return Mail(subject, t.toString(), h.toString())
     }
 

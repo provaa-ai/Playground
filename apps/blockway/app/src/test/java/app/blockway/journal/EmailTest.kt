@@ -54,7 +54,7 @@ class EmailTest {
 
     @Test fun sendsToBothParentsWithAppPassword() {
         val fake = FakeServer("abcdefghijklmnop")
-        val msg = Mime.build("Blockway", "kid.blockway@gmail.com", listOf("dad@example.com", "mum@example.com"),
+        val msg = Mime.build("Duggu's Journal", "kid.blockway@gmail.com", listOf("dad@example.com", "mum@example.com"),
             "Aarav's log", "plain text", "<b>html</b> ✓",
             listOf(Mime.Attachment("backup.json", "application/json", "{\"v\":1}".toByteArray())))
         Smtp("127.0.0.1", fake.server.localPort, SocketFactory.getDefault())

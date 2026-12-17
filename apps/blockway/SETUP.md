@@ -1,95 +1,75 @@
-# Blockway: setting it up on his phone
+# Duggu's Journal: setup
 
-Blockway is a study journal that plays like a game. It runs only on his phone. The only place it connects to is Gmail, to send the daily email to the two parent addresses you enter. There are no accounts, no ads, and no analytics.
+Duggu's Journal is a study journal that plays like a game. It runs only on his phone and has no accounts, ads or analytics. It connects to two places, both over encrypted connections:
 
-Setup takes about 20 minutes. Do it with the phone in your hands, before you give it to him.
+- **Gmail**, to send the evening email.
+- **The family's GitHub release repo**, to download updates. It only reads files there; nothing about him is uploaded.
 
-## 1. Make a Gmail account just for Blockway (on your own phone or computer)
+## Two kinds of build
 
-The app sends its email from its own Gmail account, so it never needs your password.
+| Build | Who gets it | What it contains |
+|---|---|---|
+| **First-install APK** | Sent privately to him | The family settings from `preset.properties`: his first name, the parent's address, the Gmail address it sends from, and the grown-ups PIN (stored as a salted hash). |
+| **Public update APK** | The release repo | No family settings. Settings already on his phone stay through updates. |
 
-1. Create a new Gmail account, for example `yourson.blockway@gmail.com`.
-2. In that account, turn on **2-Step Verification**: Google Account, then Security.
-3. Go to **myaccount.google.com/apppasswords**. Create an app password named "Blockway". Google shows 16 letters. Keep them for step 4.
+`preset.properties` and the signing key are never committed.
 
-If the app-password page says it isn't available, 2-Step Verification is not on yet.
+## What he does on his phone (about 10 minutes)
 
-## 2. Install the app (Redmi A1)
+1. **Install the APK.** Tap the file. If asked, allow **Install unknown apps** for the app he opened it from. If Play Protect warns, tap **More details**, then **Install anyway**.
+2. **Welcome screens.** His name is already filled in. Next comes **"The deal with your parents"**. It tells him exactly what his parents see: everything he writes, his ratings, homework and screen time. Nothing in the app is private.
+3. **Connect your Gmail.** The email is sent from his own Gmail. He needs a 16-letter **app password**, not his normal password:
+   1. Turn on **2-Step Verification** in his Google account (Google Account, then Security).
+   2. Tap **Open the app-password page**. Create one named "Duggu's Journal" and paste the 16 letters.
+   3. Tap **Connect and send a test**. The parent gets a test email right away.
 
-1. Copy `Blockway.apk` to the phone. You can send it on WhatsApp to yourself or use a USB cable.
-2. Tap the file. If the phone asks, allow **Install unknown apps** for that app (Files, Chrome or WhatsApp).
-3. Google Play Protect may say it doesn't recognise the app. Tap **More details**, then **Install anyway**. It is flagged only because it isn't from the Play Store.
-4. After it installs, you can turn **Install unknown apps** back off.
+   If he skips this step, camp keeps showing a **Connect Gmail** card until it's done.
+4. **Two switches.**
+   - **Usage access** lets the app show screen time. If it's greyed out on his phone, see "Trouble" below.
+   - **Battery: No restrictions**, plus **Autostart** in Settings, Apps, Manage apps, so the 8 pm email goes out.
+5. **Start playing.**
 
-## 3. First run
-
-1. Open Blockway. Tap through the welcome. Type his first name.
-2. Read **"The deal with Mum and Dad"** together. It tells him exactly what you will see in the email: everything he writes, his ratings, homework and screen time. Nothing in the app is private, and he should know that from day one.
-3. Set a 4-digit **grown-ups PIN**. He must not know it.
-
-The app then opens the **Grown-ups area**.
-
-## 4. Grown-ups area
-
-1. Enter both parent email addresses.
-2. Enter the Blockway Gmail address and the 16-letter app password (spaces don't matter).
-3. Set **Email time** (default 8:00 pm) and the **Daily screen-time target** (default 2 h). Tap **Save**.
-4. Tap **Send a test email**. Check that it arrives in both inboxes, and look in Spam the first time. If it went to Spam, mark it "Not spam".
-
-## 5. Turn on screen time
-
-1. In the setup checklist, tap **Open Usage access settings**. Android opens the "Usage access" list. Find **Blockway** and switch it on.
-2. If the switch is greyed out or missing (some Android Go phones hide it), use a computer with ADB:
-   ```
-   adb shell appops set app.blockway.journal GET_USAGE_STATS allow
-   ```
-3. Back in the app, the checklist should show a tick.
-
-## 6. Let it run at 8 pm (very important on Xiaomi phones)
-
-Xiaomi's battery saver can stop apps from waking up. If you skip this, the email may only go out when he next opens the app.
-
-1. In the checklist, tap **Battery settings (let Blockway run at 8 pm)**. Choose **No restrictions** for Blockway.
-2. In Settings, then Apps, then Manage apps, then Blockway, turn on **Autostart**.
-3. Optional: open recent apps, long-press Blockway and tap the lock icon.
+The grown-ups area (the lock icon at camp) needs the PIN. Only the parent knows it, so where the email goes can't be changed without it.
 
 ## How it works for him
 
-- **Camp** shows his five companions, one per subject. Each grows as he studies that subject. They never get sad or lose levels if he misses a day.
-- **Trips** are focused study timers of 10, 15 or 20 minutes. If he leaves the app during a trip, it pauses. Turning the screen off does not pause it.
-- After a trip comes the **crafting table**. First he writes what he remembers, without looking at the book. Then he rates how well he understands it, from "Lost in the cave" to "Master builder". **Every rating earns the same ore**, so there's no reason to fake it.
-- Topics rated low come back as **recall quests**: 1 day later for "Lost in the cave", 2 days, 3 days, or 7 days for "Master builder". Remembering it later is what makes it stick.
-- He can earn at most **8 ore a day**, so he can't grind the game instead of resting. You can send a **boost** (+2 ore with a message) from the grown-ups area at any time.
-- **Journal**: mood, the coolest thing he learned, the hardest part, and what pulled him off track.
-- **Screen time** shows his own phone use against the target you agreed (2 hours by default). It's for him to see. It doesn't block anything.
+- **Camp** shows his five companions, one per subject. They grow as he studies and never lose levels.
+- **Trips** are focus timers of 10, 15 or 20 minutes. Leaving the app pauses the trip; turning the screen off doesn't.
+- After a trip comes the **crafting table**. He first writes what he remembers, without looking at his book. Then he rates how well he understands it. Every rating earns the same ore, so he has no reason to fake it.
+- Topics rated low come back as **recall quests**: 1, 2, 3 or 7 days later, depending on the rating.
+- He can earn at most **8 ore a day**. **Boosts** from the grown-ups area are extra and don't count toward that limit.
+- **Journal**: mood, the coolest thing he learned, the hardest part, and what distracted him.
+- **Screen time**: where his phone time went, against the agreed target (2 h by default).
 
-## The daily email
+## The evening email
 
-Every evening both parents get one email with:
+The email includes:
+- his trips, what he wrote and how he rated them;
+- a highlighted box for anything he's lost on;
+- homework, his journal and screen time by app;
+- a weekly summary on Sundays, plus a backup file of his progress.
 
-- the trips: subject, topic, minutes, what he wrote, and his rating;
-- a highlighted box for anything rated "Lost in the cave", so you know where to help;
-- homework, the journal entry, and screen time by app;
-- a weekly summary on Sundays, plus a backup file of all his data.
-
-If the phone was off at 8 pm, the email goes out the next time the phone has internet.
-
-**Keep the Sunday backup emails.** Uninstalling the app or clearing its data deletes everything on the phone. To restore, use **Restore from a backup file** in the grown-ups area and pick the `.json` file.
+If the phone is off at 8 pm, the email goes out the next time it's online. Keep the Sunday backups: uninstalling deletes his data, and **Restore from a backup file** in the grown-ups area brings it back.
 
 ## Updates
 
-Updates work the same way as Spent: the release repo holds `Blockway.apk` and `version.json`. When he opens Blockway, it checks for a newer version:
+Updates work like Spent: the release repo holds `DuggusJournal.apk` and `version.json` on `main`. When he opens the app, it checks for a newer version.
 
-- **The first update:** he taps **Update now** on the blue card at camp. He allows "Allow from this source" for Blockway once, then taps Update on the screen Android shows.
-- **After that:** on Android 12, updates usually install by themselves when he opens the app. They never install during a mining trip.
+- **The first update:** a blue **Update now** card appears. He allows "Allow from this source" once, then confirms the update in Android's screen.
+- **After that:** on Android 12 and later, updates install on their own when he opens the app. They never install during a trip.
 
-To publish an update, run `./publish.sh <release-repo-checkout> "what's new"`. Raise `versionCode` first. The public APK is built without the family settings file, so no email address or PIN goes into the public repo. Settings already on his phone stay through updates.
+**To publish:**
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Run `./publish.sh <release-repo-checkout> "what's new"`.
+3. Push the release repo.
 
-Every update must be signed with the same key (`release.jks` and `keystore.properties`). Keep both files safe and private. If they are lost, the app can't update and must be reinstalled, which deletes his data unless you restore a backup.
+The script builds without `preset.properties`. It refuses to publish if it finds an email address in the APK.
 
-## Privacy
+Every update must be signed with the same key (`release.jks` and `keystore.properties`). Keep them private and safe. If they're lost, the app can't update without being reinstalled.
 
-- His data stays in one file inside the app. Android backup and cloud copy are turned off.
-- The app connects to two places only, both encrypted: `smtp.gmail.com` to send the email, and the family's GitHub release repo to download updates. The update check reads two files and uploads nothing.
-- The Gmail app password is stored encrypted with the phone's hardware keystore.
-- The grown-ups PIN is stored only as a salted hash.
+## Trouble
+
+- **The test email fails.** Check that the app password is the 16 letters and that 2-Step Verification is on. Then try again from camp, using the **Connect Gmail** card.
+- **Usage access is greyed out.** Some Android Go phones block it. From a computer with ADB, run:
+  `adb shell appops set app.blockway.journal GET_USAGE_STATS allow`
+- **The email comes late.** Check Battery: No restrictions and Autostart. The email still goes out when he next opens the app.

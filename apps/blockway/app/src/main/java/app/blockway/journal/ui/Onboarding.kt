@@ -14,11 +14,11 @@ import app.blockway.journal.email.Secrets
 import app.blockway.journal.game.Game
 import java.time.LocalDate
 
-/** First run: meet the companions, say your name, learn what Mum and Dad see, then a grown-up sets a PIN. */
+/** First run: meet the companions, say your name, learn what your parents see, then a grown-up sets a PIN. */
 @Composable
 fun Onboarding(store: Store) {
     var step by remember { mutableIntStateOf(0) }
-    var name by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf(app.blockway.journal.BuildConfig.PRESET_CHILD_NAME) }
     var pin1 by remember { mutableStateOf("") }
     var pin2 by remember { mutableStateOf("") }
     val s by store.state.collectAsState()
@@ -31,7 +31,7 @@ fun Onboarding(store: Store) {
         }
         when (step) {
             0 -> {
-                T("Welcome to Blockway", head(32.sp), align = TextAlign.Center)
+                T("Welcome to Duggu's Journal", head(32.sp), align = TextAlign.Center)
                 T("Go on study trips to dig up ore. Craft gear in the workshop. Your companions grow with every subject you study, and they never get sad if you miss a day.",
                     body(16.sp, 700, C.muted), align = TextAlign.Center)
                 BigButton("Let's go") { step = 1 }
@@ -42,9 +42,9 @@ fun Onboarding(store: Store) {
                 BigButton("Next", enabled = name.isNotBlank()) { step = 2 }
             }
             2 -> {
-                T("The deal with Mum and Dad", head(28.sp), align = TextAlign.Center)
+                T("The deal with your parents", head(28.sp), align = TextAlign.Center)
                 Panel {
-                    T("Every evening Blockway emails Mum and Dad:", body(15.sp, 800))
+                    T("Every evening Duggu's Journal emails your parents:", body(15.sp, 800))
                     listOf("What you studied and how well you get it", "Your homework quests", "Your Builder's log", "Your screen time").forEach {
                         T("•  $it", body(15.sp, 700, C.muted))
                     }

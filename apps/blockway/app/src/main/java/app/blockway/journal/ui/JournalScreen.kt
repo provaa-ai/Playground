@@ -63,7 +63,7 @@ fun JournalScreen(s: AppState, nav: Nav) {
             Panel {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     MailIcon(C.blue)
-                    T("This log goes to Mum and Dad at ${timeLabel(st.sendHour, st.sendMinute)}. They read it to cheer you on.", body(14.sp, 700, C.muted))
+                    T("This log goes to your parents at ${timeLabel(st.sendHour, st.sendMinute)}. They read it to cheer you on.", body(14.sp, 700, C.muted))
                 }
             }
             BigButton(if (existing == null) "Save and light the campfire" else "Update today's log", enabled = mood > 0) {
@@ -71,7 +71,7 @@ fun JournalScreen(s: AppState, nav: Nav) {
                 nav.store.update { Game.saveJournal(it, JournalEntry(today.toString(), mood, learned.trim(), hardest.trim(), distractions.toList())) }
                 if (existing == null) {
                     val lv = Game.level(nav.store.value.xp).takeIf { it > Game.level(before.xp) }
-                    nav.celebrate(Celebration("Campfire lit!", "Your companions gather round. Log saved for Mum and Dad.", C.orange, 0, lv))
+                    nav.celebrate(Celebration("Campfire lit!", "Your companions gather round. Log saved for your parents.", C.orange, 0, lv))
                 }
                 nav.go(Screen.Camp)
             }

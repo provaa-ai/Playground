@@ -141,7 +141,7 @@ object ScreenTime {
     }
 
     fun label(ctx: Context, pkg: String): String {
-        if (pkg == ctx.packageName) return "Blockway (this app)"
+        if (pkg == ctx.packageName) return "Duggu's Journal (this app)"
         Store.get(ctx).value.labelCache[pkg]?.let { return it }
         val l = runCatching {
             val pm = ctx.packageManager

@@ -39,7 +39,7 @@ object DigestSender {
         val weekly = !test && Digest.isWeeklyDay(date) && s.settings.weeklyBackup
         val mail = Digest.build(s, date, usage, week, includeWeek = weekly)
         val attachments = if (weekly) listOf(Mime.Attachment("blockway-backup-$date.json", "application/json", store.export().toByteArray())) else emptyList()
-        val message = Mime.build("Blockway", s.settings.senderEmail.trim(), recipients,
+        val message = Mime.build("Duggu's Journal", s.settings.senderEmail.trim(), recipients,
             (if (test) "[Test] " else "") + mail.subject, mail.text, mail.html, attachments)
         val error = runCatching { Smtp().send(s.settings.senderEmail.trim(), password, recipients, message) }
             .exceptionOrNull()?.let { it.message ?: it.javaClass.simpleName }
