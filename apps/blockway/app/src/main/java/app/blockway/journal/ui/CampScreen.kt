@@ -63,8 +63,8 @@ fun CampScreen(s: AppState, nav: Nav) {
             if (!app.blockway.journal.email.DigestSender.isConfigured(ctx)) {
                 Panel(border = C.orange) {
                     T("Your evening log can't be sent yet", head(18.sp, C.orange))
-                    T("Connect your Gmail so your parents get your log.", body(14.sp, 700, C.muted))
-                    BigButton("Connect Gmail", color = C.orange, edge = C.orangeDark, height = 48.dp) { nav.go(Screen.Connect) }
+                    T("Connect the email so your parents get your log.", body(14.sp, 700, C.muted))
+                    BigButton("Connect email", color = C.orange, edge = C.orangeDark, height = 48.dp) { nav.go(Screen.Connect) }
                 }
             }
 

@@ -73,6 +73,9 @@ class ScreensTest {
     @Test fun gmailConnect() = shot("11_setup_gmail", AppState()) { _, n ->
         androidx.compose.foundation.layout.Column(Modifier.padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { GmailConnect(n.store, {}) }
     }
+    @Test fun gmailConnectManaged() = shot("13_setup_code", AppState(settings = Settings(senderEmail = "journal.sender@gmail.com", pinHash = "h", pinSalt = "s"))) { _, n ->
+        androidx.compose.foundation.layout.Column(Modifier.padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { GmailConnect(n.store, {}) }
+    }
     @Test fun phoneSwitches() = shot("12_setup_switches", AppState()) { _, _ ->
         androidx.compose.foundation.layout.Column(Modifier.padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { PhoneSwitches {} }
     }

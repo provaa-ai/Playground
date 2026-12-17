@@ -9,7 +9,7 @@ Duggu's Journal is a study journal that plays like a game. It runs only on his p
 
 | Build | Who gets it | What it contains |
 |---|---|---|
-| **First-install APK** | Sent privately to him | The family settings from `preset.properties`: his first name, the parent's address, the Gmail address it sends from, and the grown-ups PIN (stored as a salted hash). |
+| **First-install APK** | Sent privately to him | The family settings from `preset.properties`: his first name, the parent's address, the journal's own sending Gmail address, and the grown-ups PIN (stored as a salted hash). |
 | **Public update APK** | The release repo | No family settings. Settings already on his phone stay through updates. |
 
 `preset.properties` and the signing key are never committed.
@@ -18,12 +18,12 @@ Duggu's Journal is a study journal that plays like a game. It runs only on his p
 
 1. **Install the APK.** Tap the file. If asked, allow **Install unknown apps** for the app he opened it from. If Play Protect warns, tap **More details**, then **Install anyway**.
 2. **Welcome screens.** His name is already filled in. Next comes **"The deal with your parents"**. It tells him exactly what his parents see: everything he writes, his ratings, homework and screen time. Nothing in the app is private.
-3. **Connect your Gmail.** The email is sent from his own Gmail. He needs a 16-letter **app password**, not his normal password:
-   1. Turn on **2-Step Verification** in his Google account (Google Account, then Security).
-   2. Tap **Open the app-password page**. Create one named "Duggu's Journal" and paste the 16 letters.
-   3. Tap **Connect and send a test**. The parent gets a test email right away.
+3. **Connect the email.** The log is sent from a Gmail account the parent owns and uses only for the journal. The parent sets it up once:
+   1. Turn on 2-Step Verification for that account, using the parent's phone number.
+   2. Create an app password at myaccount.google.com/apppasswords.
+   3. Send him the 16 letters privately.
 
-   If he skips this step, camp keeps showing a **Connect Gmail** card until it's done.
+   He pastes them in and taps **Connect and send a test**, and the parent gets a test email right away. The sending address is built in and locked. If he skips this step, camp keeps showing a **Connect email** card. To cut off sending, the parent deletes that app password.
 4. **Two switches.**
    - **Usage access** lets the app show screen time. If it's greyed out on his phone, see "Trouble" below.
    - **Battery: No restrictions**, plus **Autostart** in Settings, Apps, Manage apps, so the 8 pm email goes out.
@@ -69,7 +69,7 @@ Every update must be signed with the same key (`release.jks` and `keystore.prope
 
 ## Trouble
 
-- **The test email fails.** Check that the app password is the 16 letters and that 2-Step Verification is on. Then try again from camp, using the **Connect Gmail** card.
+- **The test email fails.** Check that the app password is the 16 letters and that 2-Step Verification is on. Then try again from camp with the **Connect email** card. If it still fails, create a new app password and send it to him.
 - **Usage access is greyed out.** Some Android Go phones block it. From a computer with ADB, run:
   `adb shell appops set app.blockway.journal GET_USAGE_STATS allow`
 - **The email comes late.** Check Battery: No restrictions and Autostart. The email still goes out when he next opens the app.

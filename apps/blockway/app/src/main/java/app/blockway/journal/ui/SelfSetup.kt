@@ -33,7 +33,7 @@ fun applyPreset(store: Store) {
     store.update {
         it.copy(settings = it.settings.copy(
             parentEmails = listOf(BuildConfig.PRESET_PARENT_EMAIL, ""),
-            senderEmail = it.settings.senderEmail.ifBlank { BuildConfig.PRESET_SENDER_EMAIL },
+            senderEmail = BuildConfig.PRESET_SENDER_EMAIL,
             pinSalt = BuildConfig.PRESET_PIN_SALT, pinHash = BuildConfig.PRESET_PIN_HASH))
     }
 }
@@ -53,19 +53,28 @@ fun GmailConnect(store: Store, onDone: () -> Unit, laterLabel: String = "I'll do
     var result by remember { mutableStateOf<String?>(null) }
     var ok by remember { mutableStateOf(false) }
 
-    T("Connect your Gmail", head(28.sp))
-    T("Duggu's Journal sends your evening log from your own Gmail. Google needs a special 16-letter app password for this. Your normal Gmail password won't work here, and you should never type it into this app.",
-        body(15.sp, 700, C.muted))
-    Panel {
-        T("1.  Make sure 2-Step Verification is on for your Google account (Google Account, then Security).", body(14.sp, 700))
-        T("2.  Open the app-password page, sign in, type the name Duggu's Journal and tap Create.", body(14.sp, 700))
-        T("3.  Copy the 16 letters Google shows and paste them below.", body(14.sp, 700))
-        GhostButton("Open the app-password page", Modifier.fillMaxWidth()) {
-            runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://myaccount.google.com/apppasswords")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    // When a parent has already chosen the sending account, he only pastes the code they sent him.
+    val managed = s.settings.pinHash.isNotBlank() && s.settings.senderEmail.isNotBlank()
+    if (managed) {
+        T("Connect the email", head(28.sp))
+        T("Your evening log is sent from the journal's own Gmail account. Your parent sent you a 16-letter code for it. Paste it below.",
+            body(15.sp, 700, C.muted))
+        Panel(Modifier.fillMaxWidth()) { T("Sending from", body(13.sp, 800, C.muted)); T(sender, body(15.sp, 800)) }
+    } else {
+        T("Connect your Gmail", head(28.sp))
+        T("Duggu's Journal sends your evening log from a Gmail account. Google needs a special 16-letter app password for this. A normal Gmail password won't work here, and you should never type it into this app.",
+            body(15.sp, 700, C.muted))
+        Panel {
+            T("1.  Make sure 2-Step Verification is on for the Google account (Google Account, then Security).", body(14.sp, 700))
+            T("2.  Open the app-password page, sign in, type the name Duggu's Journal and tap Create.", body(14.sp, 700))
+            T("3.  Copy the 16 letters Google shows and paste them below.", body(14.sp, 700))
+            GhostButton("Open the app-password page", Modifier.fillMaxWidth()) {
+                runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://myaccount.google.com/apppasswords")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            }
         }
+        Field(sender, { sender = it.trim() }, Modifier.fillMaxWidth(), label = "Gmail address", keyboard = KeyboardType.Email)
     }
-    Field(sender, { sender = it.trim() }, Modifier.fillMaxWidth(), label = "Your Gmail address", keyboard = KeyboardType.Email)
-    Field(password, { password = it }, Modifier.fillMaxWidth(), label = "App password (16 letters)", password = true, keyboard = KeyboardType.Password)
+    Field(password, { password = it }, Modifier.fillMaxWidth(), label = if (managed) "The 16-letter code" else "App password (16 letters)", password = true, keyboard = KeyboardType.Password)
     result?.let { Panel(border = if (ok) C.lime else C.orange, bg = if (ok) C.limeBg else C.card) { T(it, body(14.sp, 700)) } }
     if (!ok) {
         BigButton(if (busy) "Checking..." else "Connect and send a test", Modifier.fillMaxWidth(),
@@ -77,7 +86,7 @@ fun GmailConnect(store: Store, onDone: () -> Unit, laterLabel: String = "I'll do
                 val err = withContext(Dispatchers.IO) { DigestSender.send(ctx, LocalDate.now(), test = true) }
                 busy = false
                 if (err == null) { ok = true; password = ""; Alarms.scheduleDigest(ctx); result = "Connected! A test email just went to your parent." }
-                else result = "That didn't work: $err\nCheck the 16 letters and your internet, then try again."
+                else result = "That didn't work: $err\nCheck the 16 letters and your internet, then try again." + if (managed) " If it still fails, ask your parent for a new code." else ""
             }
         }
         GhostButton(laterLabel, Modifier.fillMaxWidth(), color = C.muted) { onDone() }
