@@ -10,7 +10,9 @@ class JsonTest {
     @Test fun everythingSurvivesASaveAndLoad() {
         val d = LocalDate.of(2026, 12, 17)
         var s = AppState(onboarded = true, installDate = "2026-12-01",
-            settings = Settings("Aarav", listOf("dad@x.com", "mum@x.com"), "kid@gmail.com", 20, 15, 90, "h", "salt"),
+            settings = Settings("Aarav", listOf("dad@x.com", "mum@x.com"), "kid@gmail.com", 20, 15, 90, "h", "salt",
+                accounts = listOf(Account("Aarav", "kid@x.com", true, "s1", "h1"), Account("P", "p@x.com", false, "s2", "h2"))),
+            session = "kid@x.com",
             quests = listOf(Quest("q", "2026-12-17", 1, "Read ch 4", null, true)),
             boosts = listOf(Boost("b", "2026-12-17", 0, 2, "Proud of you")),
             screenCache = mapOf("2026-12-16" to mapOf("com.game" to 3_600_000L)),

@@ -78,6 +78,9 @@ data class ActiveTrip(
     fun remainingMs(now: Long): Long = (plannedMin * 60_000L - focusedMs(now)).coerceAtLeast(0)
 }
 
+/** A family sign-in: the child plays, parents open the grown-ups area. Only a salted hash of the PIN is kept. */
+data class Account(val name: String, val email: String, val isChild: Boolean, val pinSalt: String, val pinHash: String)
+
 data class Settings(
     val childName: String = "",
     val parentEmails: List<String> = listOf("", ""),
@@ -88,6 +91,7 @@ data class Settings(
     val pinHash: String = "",
     val pinSalt: String = "",
     val weeklyBackup: Boolean = true,
+    val accounts: List<Account> = emptyList(),
 )
 
 data class AppState(
@@ -111,6 +115,7 @@ data class AppState(
     val labelCache: Map<String, String> = emptyMap(),
     val activeTrip: ActiveTrip? = null,
     val lastBackup: String = "",
+    val session: String = "",          // email of the child signed in on this phone
 ) {
     fun subject(id: Int): Subject = subjects.firstOrNull { it.id == id } ?: subjects.first()
 }

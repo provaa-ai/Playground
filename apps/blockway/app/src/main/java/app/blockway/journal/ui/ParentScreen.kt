@@ -52,6 +52,8 @@ fun ParentScreen(s: AppState, nav: Nav, startUnlocked: Boolean = false) {
 
 @Composable
 private fun PinGate(s: AppState, nav: Nav, onUnlock: () -> Unit) {
+    val parents = s.settings.accounts.filter { !it.isChild }
+    if (parents.isNotEmpty()) { LoginScreen(s, parents, "Grown-ups: who's there?", onBack = { nav.back() }) { onUnlock() }; return }
     var pin by remember { mutableStateOf("") }
     var wrong by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -116,7 +118,7 @@ private fun ParentSettings(s: AppState, nav: Nav) {
         message = runCatching {
             val text = ctx.contentResolver.openInputStream(uri)!!.bufferedReader().use { it.readText() }
             val restored = Json.decode(text)
-            nav.store.replace(restored.copy(settings = restored.settings.copy(pinHash = st.pinHash, pinSalt = st.pinSalt), activeTrip = null))
+            nav.store.replace(restored.copy(settings = restored.settings.copy(pinHash = st.pinHash, pinSalt = st.pinSalt, accounts = st.accounts), session = s.session, activeTrip = null))
             "Backup restored."
         }.getOrElse { "That file isn't a Duggu's Journal backup." }
     }
@@ -142,7 +144,7 @@ private fun ParentSettings(s: AppState, nav: Nav) {
             T("Setup checklist", head(18.sp))
             Check("Email: sender and parents set", DigestSender.isConfigured(ctx))
             Check("Usage access on (for screen time)", access)
-            Check("PIN set", st.pinHash.isNotBlank())
+            Check(if (st.accounts.isNotEmpty()) "Sign-ins set" else "PIN set", hasGrownUpLock(s))
             if (!access) GhostButton("Open Usage access settings", Modifier.fillMaxWidth()) { ctx.startActivity(ScreenTime.accessIntent(ctx)) }
             GhostButton("Battery settings (let Duggu's Journal run at 8 pm)", Modifier.fillMaxWidth()) {
                 runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -244,6 +246,7 @@ private fun AddForChild(s: AppState, nav: Nav) {
 private fun ChangePin(s: AppState, nav: Nav, onDone: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     var pin by remember { mutableStateOf("") }
+    if (s.settings.accounts.isNotEmpty()) return // family sign-ins are set in the build
     if (!open) { GhostButton("Change PIN", Modifier.fillMaxWidth()) { open = true }; return }
     Panel {
         T("New 4-digit PIN", head(18.sp))

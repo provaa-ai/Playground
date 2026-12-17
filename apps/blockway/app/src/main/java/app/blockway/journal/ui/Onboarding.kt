@@ -14,11 +14,11 @@ import app.blockway.journal.email.Secrets
 import app.blockway.journal.game.Game
 import java.time.LocalDate
 
-/** First run: meet the companions, say your name, learn what your parents see, then a grown-up sets a PIN. */
+/** First run: how to play, then phone switches (family build) or name and grown-up PIN (plain build). */
 @Composable
 fun Onboarding(store: Store) {
     var step by remember { mutableIntStateOf(0) }
-    var name by remember { mutableStateOf(app.blockway.journal.BuildConfig.PRESET_CHILD_NAME) }
+    var name by remember { mutableStateOf(presetAccounts().firstOrNull { it.isChild }?.name ?: "") }
     var pin1 by remember { mutableStateOf("") }
     var pin2 by remember { mutableStateOf("") }
     val s by store.state.collectAsState()
@@ -31,34 +31,32 @@ fun Onboarding(store: Store) {
         }
         when (step) {
             0 -> {
-                T("Welcome to Duggu's Journal", head(32.sp), align = TextAlign.Center)
-                T("Go on study trips to dig up ore. Craft gear in the workshop. Your companions grow with every subject you study, and they never get sad if you miss a day.",
-                    body(16.sp, 700, C.muted), align = TextAlign.Center)
-                BigButton("Let's go") { step = 1 }
+                val hero = name.ifBlank { "crafter" }
+                T("Welcome to Duggu's Journal!", head(30.sp), align = TextAlign.Center)
+                Panel(Modifier.fillMaxWidth()) {
+                    T("How to play", head(20.sp, C.lime))
+                    listOf(
+                        "⛏️" to "Go on a mining trip: pick a subject, study for 10, 15 or 20 minutes and dig up ore.",
+                        "🧠" to "At the crafting table, explain what you learned in your own words. Every honest answer earns the same ore!",
+                        "🦊" to "Your five companions grow with every subject you study. They never get sad if you miss a day.",
+                        "🛠️" to "Spend ore in the workshop to craft gear. Secret recipes unlock as the days go by.",
+                        "🔥" to "Light the campfire every evening with your Builder's log.",
+                    ).forEach { (icon, line) ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { T(icon, body(20.sp)); T(line, body(15.sp, 700)) }
+                    }
+                }
+                T("Wishing you the top score, $hero! 🏆", head(22.sp, C.yellow), align = TextAlign.Center)
+                BigButton("Let's play", Modifier.fillMaxWidth()) { step = if (isPreset) 5 else 1 }
             }
             1 -> {
                 T("What's your name, crafter?", head(28.sp), align = TextAlign.Center)
                 Field(name, { name = it.take(20) }, Modifier.fillMaxWidth(), placeholder = "Your first name")
-                BigButton("Next", enabled = name.isNotBlank()) { step = 2 }
+                BigButton("Next", enabled = name.isNotBlank()) { step = 3 }
             }
-            2 -> {
-                T("The deal with your parents", head(28.sp), align = TextAlign.Center)
-                Panel {
-                    T("Every evening Duggu's Journal emails your parents:", body(15.sp, 800))
-                    listOf("What you studied and how well you get it", "Your homework quests", "Your Builder's log", "Your screen time").forEach {
-                        T("•  $it", body(15.sp, 700, C.muted))
-                    }
-                    T("That's how they know when to help and when to cheer. Nothing goes anywhere else.", body(15.sp, 700))
-                }
-                if (isPreset) BigButton("Got it") { applyPreset(store); step = 4 }
-                else BigButton("Got it. Hand to a grown-up") { step = 3 }
-            }
-            4 -> GmailConnect(store, onDone = { step = 5 })
             5 -> PhoneSwitches {
-                applyPreset(store)
+                applyPreset(store, ctx)
                 store.update {
-                    it.copy(onboarded = true, installDate = it.installDate.ifBlank { LocalDate.now().toString() },
-                        settings = it.settings.copy(childName = name.trim()), xp = it.xp + 5)
+                    it.copy(onboarded = true, installDate = it.installDate.ifBlank { LocalDate.now().toString() }, xp = it.xp + 5)
                 }
                 app.blockway.journal.alarms.Alarms.scheduleDigest(ctx)
             }

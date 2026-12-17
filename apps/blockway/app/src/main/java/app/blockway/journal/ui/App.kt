@@ -65,7 +65,16 @@ fun BlockwayRoot(store: Store) {
     BackHandler(enabled = stack.size > 1) { nav.back() }
 
     Box(Modifier.fillMaxSize().background(C.bg).systemBarsPadding().imePadding()) {
-        if (!state.onboarded) Onboarding(store) else when (screen) {
+        val accounts = state.settings.accounts
+        if (!state.onboarded) Onboarding(store)
+        else if (accounts.isNotEmpty() && state.session.isBlank() && screen !is Screen.Parent)
+            LoginScreen(state, accounts, "Who's playing?") { a ->
+                if (a.isChild) {
+                    store.update { it.copy(session = a.email) }
+                    welcomeEmail(ctx)
+                } else stack = listOf(Screen.Camp, Screen.Parent(unlocked = true))
+            }
+        else when (screen) {
             Screen.Camp -> CampScreen(state, nav)
             Screen.Trip -> TripScreen(state, nav)
             is Screen.Rate -> RateScreen(state, nav, screen.recallId)
@@ -137,4 +146,15 @@ fun oreParty(before: AppState, after: AppState, subjectId: Int, got: Int, title:
         else -> "Logged! You've hit today's ore limit, so this one's for the record. $extra".trim()
     }
     return Celebration(title, line, Color(sub.color), got, lvUp)
+}
+
+/** The first time the child signs in, tell the parents the journal is ready (once, in the background). */
+fun welcomeEmail(ctx: Context) {
+    val prefs = ctx.getSharedPreferences("setup", Context.MODE_PRIVATE)
+    if (prefs.getBoolean("welcomeSent", false) || !app.blockway.journal.email.DigestSender.isConfigured(ctx)) return
+    Thread {
+        val err = app.blockway.journal.email.DigestSender.send(ctx, java.time.LocalDate.now(), test = true)
+        if (err == null) prefs.edit().putBoolean("welcomeSent", true).apply()
+        app.blockway.journal.alarms.Alarms.scheduleDigest(ctx)
+    }.start()
 }

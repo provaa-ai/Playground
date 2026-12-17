@@ -15,7 +15,7 @@ val keystoreProps = Properties().apply {
 }
 
 // Family settings built into the APK: preset.properties (never committed) holds
-// childName, parentEmail, senderEmail, pinSalt and pinHash. Without it the app asks for everything on first run.
+// accounts (role|name|email|salt|pinHash;...), parentEmail, senderEmail and appPassword. Without it the app asks for everything on first run.
 val presetProps = Properties().apply {
     val f = rootProject.file("preset.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -34,11 +34,10 @@ android {
         versionName = "1.2"
         // Where updates come from: <owner>/<repo> holding Blockway.apk and version.json on main.
         buildConfigField("String", "UPDATE_REPO", "\"panchajanyachoudhury-horakaa/duggus-journal\"")
-        buildConfigField("String", "PRESET_CHILD_NAME", preset("childName"))
         buildConfigField("String", "PRESET_PARENT_EMAIL", preset("parentEmail"))
         buildConfigField("String", "PRESET_SENDER_EMAIL", preset("senderEmail"))
-        buildConfigField("String", "PRESET_PIN_SALT", preset("pinSalt"))
-        buildConfigField("String", "PRESET_PIN_HASH", preset("pinHash"))
+        buildConfigField("String", "PRESET_ACCOUNTS", preset("accounts"))
+        buildConfigField("String", "PRESET_APP_PASSWORD", preset("appPassword"))
     }
 
     signingConfigs {

@@ -9,27 +9,35 @@ Duggu's Journal is a study journal that plays like a game. It runs only on his p
 
 | Build | Who gets it | What it contains |
 |---|---|---|
-| **First-install APK** | Sent privately to him | The family settings from `preset.properties`: his first name, the parent's address, the journal's own sending Gmail address, and the grown-ups PIN (stored as a salted hash). |
+| **First-install APK** | Sent privately to him | The family settings from `preset.properties`: the sign-ins (PINs stored as salted hashes), the parent address, the sending Gmail address and, optionally, its app password. |
 | **Public update APK** | The release repo | No family settings. Settings already on his phone stay through updates. |
 
 `preset.properties` and the signing key are never committed.
 
-## What he does on his phone (about 10 minutes)
+## What he does on his phone (about 5 minutes)
 
-1. **Install the APK.** Tap the file. If asked, allow **Install unknown apps** for the app he opened it from. If Play Protect warns, tap **More details**, then **Install anyway**.
-2. **Welcome screens.** His name is already filled in. Next comes **"The deal with your parents"**. It tells him exactly what his parents see: everything he writes, his ratings, homework and screen time. Nothing in the app is private.
-3. **Connect the email.** The log is sent from a Gmail account the parent owns and uses only for the journal. The parent sets it up once:
-   1. Turn on 2-Step Verification for that account, using the parent's phone number.
-   2. Create an app password at myaccount.google.com/apppasswords.
-   3. Send him the 16 letters privately.
+1. **Install the APK.** Tap the file. If asked, allow **Install unknown apps**. If Play Protect warns, tap **More details**, then **Install anyway**.
+2. **How to play.** A fun welcome explains the game and wishes him the top score.
+3. **Two switches.**
+   - **Usage access**, so the app can show screen time.
+   - **Battery: No restrictions**, plus **Autostart**, so the 8 pm email goes out.
+4. **Who's playing?** He taps his profile and types his PIN. He stays signed in after that.
 
-   He pastes them in and taps **Connect and send a test**, and the parent gets a test email right away. The sending address is built in and locked. If he skips this step, camp keeps showing a **Connect email** card. To cut off sending, the parent deletes that app password.
-4. **Two switches.**
-   - **Usage access** lets the app show screen time. If it's greyed out on his phone, see "Trouble" below.
-   - **Battery: No restrictions**, plus **Autostart** in Settings, Apps, Manage apps, so the 8 pm email goes out.
-5. **Start playing.**
+## Sign-ins
 
-The grown-ups area (the lock icon at camp) needs the PIN. Only the parent knows it, so where the email goes can't be changed without it.
+The family build has one **player** sign-in for him and **grown-up** sign-ins for the parents. Each has a 4-digit PIN, stored only as a salted hash.
+
+- A grown-up opens the grown-ups area from the lock icon at camp: tap your profile, then type your PIN.
+- To change a PIN, edit `preset.properties` and send a new build.
+
+## Email
+
+The log goes from a sending Gmail account to the parent address, both set in `preset.properties`.
+
+- **App password included:** if `appPassword` is filled in, sending works straight after install, and the parent gets a "set up" email when he first signs in.
+- **App password left empty:** camp shows a **Connect email** card where he pastes the 16-letter code you send him.
+
+Delete the app password in that Google account to stop sending at any time.
 
 ## How it works for him
 

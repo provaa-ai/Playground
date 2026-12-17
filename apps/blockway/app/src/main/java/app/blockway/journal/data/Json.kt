@@ -19,6 +19,9 @@ object Json {
             put("screenTargetMin", st.screenTargetMin)
             put("pinHash", st.pinHash); put("pinSalt", st.pinSalt)
             put("weeklyBackup", st.weeklyBackup)
+            put("accounts", JSONArray(st.accounts.map {
+                JSONObject().put("name", it.name).put("email", it.email).put("isChild", it.isChild).put("pinSalt", it.pinSalt).put("pinHash", it.pinHash)
+            }))
         })
         put("subjects", JSONArray(s.subjects.map {
             JSONObject().put("id", it.id).put("name", it.name).put("creature", it.creature)
@@ -63,6 +66,7 @@ object Json {
                 .put("pausedAt", a.pausedAt ?: -1L).put("pausedTotalMs", a.pausedTotalMs).put("autoPaused", a.autoPaused))
         }
         put("lastBackup", s.lastBackup)
+        put("session", s.session)
     }.toString()
 
     fun decode(text: String): AppState {
@@ -83,6 +87,9 @@ object Json {
                 screenTargetMin = st.optInt("screenTargetMin", 120),
                 pinHash = st.optString("pinHash"), pinSalt = st.optString("pinSalt"),
                 weeklyBackup = st.optBoolean("weeklyBackup", true),
+                accounts = st.optJSONArray("accounts").objs().map {
+                    Account(it.getString("name"), it.getString("email"), it.optBoolean("isChild"), it.getString("pinSalt"), it.getString("pinHash"))
+                },
             ),
             subjects = subjects,
             quests = o.optJSONArray("quests").objs().map {
@@ -126,6 +133,7 @@ object Json {
                     it.getLong("pausedAt").takeIf { p -> p >= 0 }, it.getLong("pausedTotalMs"), it.optBoolean("autoPaused"))
             },
             lastBackup = o.optString("lastBackup"),
+            session = o.optString("session"),
         )
     }
 

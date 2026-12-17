@@ -14,7 +14,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.blockway.journal.BuildConfig
 import app.blockway.journal.alarms.Alarms
+import app.blockway.journal.data.Account
+import app.blockway.journal.data.AppState
 import app.blockway.journal.data.Store
+import android.content.Context
 import app.blockway.journal.email.DigestSender
 import app.blockway.journal.email.Secrets
 import app.blockway.journal.screentime.ScreenTime
@@ -24,19 +27,31 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** True when this build came with the parent's settings and PIN already filled in. */
-val isPreset: Boolean get() = BuildConfig.PRESET_PIN_HASH.isNotBlank()
+/** True when this build came with the family's sign-ins and email settings built in. */
+val isPreset: Boolean get() = BuildConfig.PRESET_ACCOUNTS.isNotBlank()
 
-/** Puts the built-in settings in place. Safe to call more than once. */
-fun applyPreset(store: Store) {
+/** The built-in sign-ins, from "child|Name|email|salt|hash;parent|Name|email|salt|hash;...". */
+fun presetAccounts(): List<Account> = BuildConfig.PRESET_ACCOUNTS.split(';').mapNotNull { row ->
+    val f = row.split('|')
+    if (f.size == 5) Account(f[1], f[2], f[0] == "child", f[3], f[4]) else null
+}
+
+/** Puts the built-in settings in place: sign-ins, where the email goes and the account it is sent from. */
+fun applyPreset(store: Store, ctx: Context) {
     if (!isPreset) return
+    val accounts = presetAccounts()
     store.update {
         it.copy(settings = it.settings.copy(
+            childName = accounts.firstOrNull { a -> a.isChild }?.name ?: it.settings.childName,
             parentEmails = listOf(BuildConfig.PRESET_PARENT_EMAIL, ""),
             senderEmail = BuildConfig.PRESET_SENDER_EMAIL,
-            pinSalt = BuildConfig.PRESET_PIN_SALT, pinHash = BuildConfig.PRESET_PIN_HASH))
+            accounts = accounts))
     }
+    if (BuildConfig.PRESET_APP_PASSWORD.isNotBlank() && !Secrets.hasAppPassword(ctx)) Secrets.setAppPassword(ctx, BuildConfig.PRESET_APP_PASSWORD)
 }
+
+/** True when a grown-up lock exists: family sign-ins, or the older single PIN. */
+fun hasGrownUpLock(s: AppState) = s.settings.accounts.any { !it.isChild } || s.settings.pinHash.isNotBlank()
 
 /**
  * The child connects his own Gmail so the daily log can be sent from it.
@@ -54,7 +69,7 @@ fun GmailConnect(store: Store, onDone: () -> Unit, laterLabel: String = "I'll do
     var ok by remember { mutableStateOf(false) }
 
     // When a parent has already chosen the sending account, he only pastes the code they sent him.
-    val managed = s.settings.pinHash.isNotBlank() && s.settings.senderEmail.isNotBlank()
+    val managed = hasGrownUpLock(s) && s.settings.senderEmail.isNotBlank()
     if (managed) {
         T("Connect the email", head(28.sp))
         T("Your evening log is sent from the journal's own Gmail account. Your parent sent you a 16-letter code for it. Paste it below.",

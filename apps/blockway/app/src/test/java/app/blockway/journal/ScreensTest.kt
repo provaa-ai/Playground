@@ -79,6 +79,10 @@ class ScreensTest {
     @Test fun phoneSwitches() = shot("12_setup_switches", AppState()) { _, _ ->
         androidx.compose.foundation.layout.Column(Modifier.padding(24.dp), verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { PhoneSwitches {} }
     }
+    private val family = listOf(
+        Account("Aarav", "kid@example.com", true, "s", "h"), Account("Parent A", "a@example.com", false, "s", "h"), Account("Parent B", "b@example.com", false, "s", "h"))
+    @Test fun login() = shot("14_login") { s, _ -> LoginScreen(s, family, "Who's playing?") {} }
+    @Test fun loginPin() = shot("15_login_pin") { s, _ -> LoginScreen(s, family.take(1), "Who's playing?") {} }
     @Test fun onboarding() = shot("0_onboarding", AppState()) { _, n -> Onboarding(n.store) }
     @Test fun celebration() = shot("10_celebration") { _, _ -> CelebrationOverlay(Celebration("Ore found!", "+2 Maths ore for your Frost fox", C.lime, 2, levelUp = 4)) {} }
 }
