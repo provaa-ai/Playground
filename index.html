@@ -24,7 +24,9 @@ header{background:radial-gradient(circle at 70% 0%,#4B3FE0 0%,#2B2AA8 40%,var(--
 h1{font-size:clamp(36px,7vw,60px);line-height:1.05;margin:44px 0 14px;font-weight:800;letter-spacing:-.02em}
 h1 span{color:var(--coral)}
 .lede{font-size:18px;color:var(--muted);max-width:560px;margin:0}
-.ig{display:inline-flex;margin-top:24px;background:var(--coral);color:#fff;text-decoration:none;font-weight:800;padding:12px 20px;border-radius:14px}
+.social{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.yt{display:inline-flex;background:#fff;color:#E5172B;text-decoration:none;font-weight:800;padding:12px 20px;border-radius:14px}
+.ig{display:inline-flex;background:var(--coral);color:#fff;text-decoration:none;font-weight:800;padding:12px 20px;border-radius:14px}
 main{padding:40px 20px 60px}
 h2{font-size:26px;margin:0 0 20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:22px}
@@ -52,7 +54,10 @@ footer{border-top:1px solid rgba(255,255,255,.1);padding:24px 20px;color:var(--m
   <a class="brand" href="./"><img src="assets/provaa-logo.png" alt="">provaa.ai</a>
   <h1>Provaa <span>Playground</span></h1>
   <p class="lede">Games, mini apps and tests that AI built from a single prompt. Play them here, then copy the exact prompt and make your own.</p>
-  <a class="ig" href="https://www.instagram.com/provaa.ai/">Follow @provaa.ai on Instagram</a>
+  <div class="social">
+    <a class="ig" href="https://www.instagram.com/provaa.ai/">Follow @provaa.ai on Instagram</a>
+    <a class="yt" href="https://www.youtube.com/@provaa_ai">▶ Subscribe on YouTube</a>
+  </div>
 </div></header>
 
 <main><div class="wrap">
