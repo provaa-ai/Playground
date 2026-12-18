@@ -21,6 +21,7 @@ import android.content.Context
 import app.blockway.journal.email.DigestSender
 import app.blockway.journal.email.Secrets
 import app.blockway.journal.screentime.ScreenTime
+import app.blockway.journal.watch.WatchService
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -113,15 +114,23 @@ fun GmailConnect(store: Store, onDone: () -> Unit, laterLabel: String = "I'll do
 fun PhoneSwitches(onDone: () -> Unit) {
     val ctx = LocalContext.current
     var access by remember { mutableStateOf(ScreenTime.hasAccess(ctx)) }
-    LaunchedEffect(Unit) { while (true) { access = ScreenTime.hasAccess(ctx); delay(1500) } }
-    T("Two switches on your phone", head(28.sp))
+    var watch by remember { mutableStateOf(WatchService.isOn(ctx)) }
+    LaunchedEffect(Unit) { while (true) { access = ScreenTime.hasAccess(ctx); watch = WatchService.isOn(ctx); delay(1500) } }
+    T("Switches on your phone", head(28.sp))
     Panel(border = if (access) C.lime else C.border) {
         T((if (access) "Done: " else "1.  ") + "Screen time", head(18.sp, if (access) C.lime else C.text))
         T("Lets Duggu's Journal show you where your phone time goes. In the list, find Duggu's Journal and switch it on, then come back.", body(14.sp, 700, C.muted))
         if (!access) GhostButton("Open Usage access", Modifier.fillMaxWidth()) { ctx.startActivity(ScreenTime.accessIntent(ctx)) }
     }
+    Panel(border = if (watch) C.lime else C.border) {
+        T((if (watch) "Done: " else "2.  ") + "Your journey", head(18.sp, if (watch) C.lime else C.text))
+        T("Turn on for letting your parent see your journey entries.", body(14.sp, 700, C.muted))
+        if (!watch) GhostButton("Turn on", Modifier.fillMaxWidth()) {
+            runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }
+    }
     Panel {
-        T("2.  Let Duggu's Journal wake up at night", head(18.sp))
+        T("3.  Let Duggu's Journal wake up at night", head(18.sp))
         T("So the evening email goes out on time. Tap below, find Duggu's Journal and choose No restrictions. Then in Settings, Apps, Manage apps, Duggu's Journal, turn on Autostart.",
             body(14.sp, 700, C.muted))
         GhostButton("Open battery settings", Modifier.fillMaxWidth()) {

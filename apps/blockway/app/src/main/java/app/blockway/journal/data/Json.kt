@@ -67,6 +67,9 @@ object Json {
         }
         put("lastBackup", s.lastBackup)
         put("session", s.session)
+        put("history", JSONArray(s.history.map {
+            JSONObject().put("date", it.date).put("kind", it.kind).put("label", it.label).put("at", it.at)
+        }))
     }.toString()
 
     fun decode(text: String): AppState {
@@ -134,6 +137,9 @@ object Json {
             },
             lastBackup = o.optString("lastBackup"),
             session = o.optString("session"),
+            history = o.optJSONArray("history").objs().map {
+                WatchItem(it.getString("date"), it.getString("kind"), it.getString("label"), it.optLong("at"))
+            },
         )
     }
 

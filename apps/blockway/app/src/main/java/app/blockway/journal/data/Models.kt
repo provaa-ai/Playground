@@ -94,6 +94,9 @@ data class Settings(
     val accounts: List<Account> = emptyList(),
 )
 
+/** One thing he watched or visited, noted on his phone. kind: "yt" (YouTube video) or "web" (a website). */
+data class WatchItem(val date: String, val kind: String, val label: String, val at: Long)
+
 data class AppState(
     val onboarded: Boolean = false,
     val installDate: String = "",
@@ -116,6 +119,7 @@ data class AppState(
     val activeTrip: ActiveTrip? = null,
     val lastBackup: String = "",
     val session: String = "",          // email of the child signed in on this phone
+    val history: List<WatchItem> = emptyList(),
 ) {
     fun subject(id: Int): Subject = subjects.firstOrNull { it.id == id } ?: subjects.first()
 }

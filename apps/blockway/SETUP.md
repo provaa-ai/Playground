@@ -18,8 +18,9 @@ Duggu's Journal is a study journal that plays like a game. It runs only on his p
 
 1. **Install the APK.** Tap the file. If asked, allow **Install unknown apps**. If Play Protect warns, tap **More details**, then **Install anyway**.
 2. **How to play.** A fun welcome explains the game and wishes him the top score.
-3. **Two switches.**
+3. **Three switches.**
    - **Usage access**, so the app can show screen time.
+   - **Your journey** (Accessibility), so the email can list the YouTube videos he watches and the websites he opens. Android only lets him turn this on himself; it can't be done silently. If he later switches it off, the email says so.
    - **Battery: No restrictions**, plus **Autostart**, so the 8 pm email goes out.
 4. **Who's playing?** He taps his profile and types his PIN. He stays signed in after that.
 

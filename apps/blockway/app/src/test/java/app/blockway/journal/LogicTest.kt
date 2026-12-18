@@ -96,7 +96,8 @@ class LogicTest {
     }
 
     @Test fun digestHasEverythingParentsAskedFor() {
-        var s = base.copy(settings = Settings(childName = "Aarav"), quests = listOf(Quest("q", day.toString(), 0, "Worksheet <hard>")))
+        var s = base.copy(settings = Settings(childName = "Aarav"), quests = listOf(Quest("q", day.toString(), 0, "Worksheet <hard>")),
+            history = listOf(WatchItem(day.toString(), "yt", "How volcanoes erupt", 1L), WatchItem(day.toString(), "web", "wikipedia.org", 2L)))
         s = Game.finishTrip(s, day, 0, "Unlike fractions", 15, 900, "make the bottoms the same", 1, null, 1).first
         s = Game.saveJournal(s, JournalEntry(day.toString(), 4, "leaves are kitchens", "fractions", listOf("Games")))
         val usage = app.blockway.journal.screentime.DayUsage(day.toString(), 108 * 60_000L,
@@ -104,9 +105,18 @@ class LogicTest {
         val mail = Digest.build(s, day, usage, listOf(usage), includeWeek = false)
         assertTrue(mail.subject, mail.subject.startsWith("Aarav's log, Thu 17 Dec: 1 study trip, 1 topic needs help"))
         listOf("Duggu's Journal ${BuildConfig.VERSION_NAME}", "Unlike fractions", "make the bottoms the same", "1 of 4", "Lost in the cave", "Could use your help",
-            "Worksheet &lt;hard&gt;", "leaves are kitchens", "Games", "Block game", "1 h 48 m").forEach {
+            "Worksheet &lt;hard&gt;", "leaves are kitchens", "Games", "Block game", "1 h 48 m",
+            "How volcanoes erupt", "wikipedia.org", "YouTube and websites today").forEach {
             assertTrue("missing $it", mail.html.contains(it))
         }
         assertFalse(mail.html.contains("<hard>"))
+    }
+
+    @Test fun digestWarnsWhenJourneyHistoryIsOff() {
+        val s = base.copy(settings = Settings(childName = "Aarav"),
+            history = listOf(WatchItem(day.toString(), "yt", "How volcanoes erupt", 1L)))
+        val mail = Digest.build(s, day, null, emptyList(), includeWeek = false, historyOn = false)
+        assertTrue(mail.html.contains("journey history setting is switched off"))
+        assertFalse(mail.html.contains("How volcanoes erupt"))
     }
 }

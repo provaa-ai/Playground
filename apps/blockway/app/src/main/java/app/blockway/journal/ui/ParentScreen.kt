@@ -145,6 +145,7 @@ private fun ParentSettings(s: AppState, nav: Nav) {
             Check("Email: sender and parents set", DigestSender.isConfigured(ctx))
             Check("Usage access on (for screen time)", access)
             Check(if (st.accounts.isNotEmpty()) "Sign-ins set" else "PIN set", hasGrownUpLock(s))
+            Check("Journey history on (YouTube and websites)", app.blockway.journal.watch.WatchService.isOn(ctx))
             if (!access) GhostButton("Open Usage access settings", Modifier.fillMaxWidth()) { ctx.startActivity(ScreenTime.accessIntent(ctx)) }
             GhostButton("Battery settings (let Duggu's Journal run at 8 pm)", Modifier.fillMaxWidth()) {
                 runCatching { ctx.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }

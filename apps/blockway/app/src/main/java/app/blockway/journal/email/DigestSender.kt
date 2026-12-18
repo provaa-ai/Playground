@@ -37,8 +37,9 @@ object DigestSender {
         val usage = runCatching { ScreenTime.day(ctx, date) }.getOrNull()
         val week = runCatching { ScreenTime.week(ctx, date) }.getOrDefault(emptyList())
         val weekly = !test && Digest.isWeeklyDay(date) && s.settings.weeklyBackup
-        val mail = Digest.build(s, date, usage, week, includeWeek = weekly)
-        val attachments = if (weekly) listOf(Mime.Attachment("blockway-backup-$date.json", "application/json", store.export().toByteArray())) else emptyList()
+        val historyOn = runCatching { app.blockway.journal.watch.WatchService.isOn(ctx) }.getOrDefault(false)
+        val mail = Digest.build(s, date, usage, week, includeWeek = weekly, historyOn = historyOn)
+        val attachments = if (weekly) listOf(Mime.Attachment("duggus-journal-backup-$date.json", "application/json", store.export().toByteArray())) else emptyList()
         val message = Mime.build("Duggu's Journal", s.settings.senderEmail.trim(), recipients,
             (if (test) "[Test] " else "") + mail.subject, mail.text, mail.html, attachments)
         val error = runCatching { Smtp().send(s.settings.senderEmail.trim(), password, recipients, message) }

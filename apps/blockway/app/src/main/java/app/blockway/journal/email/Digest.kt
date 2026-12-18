@@ -21,7 +21,7 @@ object Digest {
         "A Boost from the Grown-ups area on his phone is a nice surprise for a good effort day.",
     )
 
-    fun build(s: AppState, date: LocalDate, usage: DayUsage?, week: List<DayUsage?>, includeWeek: Boolean): Mail {
+    fun build(s: AppState, date: LocalDate, usage: DayUsage?, week: List<DayUsage?>, includeWeek: Boolean, historyOn: Boolean = true): Mail {
         val name = s.settings.childName.ifBlank { "Your child" }
         val d = date.toString()
         val trips = s.trips.filter { it.date == d }.sortedBy { it.endedAt }
@@ -35,6 +35,9 @@ object Digest {
         val crafted = s.crafted // (shown as a fun line only when there is gear)
         val target = s.settings.screenTargetMin * 60_000L
         val dayLabel = date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK))
+        val todaysHistory = s.history.filter { it.date == d }
+        val youtube = todaysHistory.filter { it.kind == "yt" }.map { it.label }.distinct()
+        val websites = todaysHistory.filter { it.kind == "web" }.map { it.label }.distinct()
 
         val subject = buildString {
             append("$name's log, $dayLabel: ")
@@ -66,12 +69,19 @@ object Digest {
         t.appendLine().appendLine("SCREEN TIME (target ${s.settings.screenTargetMin / 60} h ${s.settings.screenTargetMin % 60} m)")
         if (usage == null) t.appendLine("Usage access is not switched on for Duggu's Journal on his phone.")
         else usage.apps.take(6).forEach { t.appendLine("${it.label}: ${ScreenTime.fmt(it.ms)}") }
+        t.appendLine().appendLine("YOUTUBE AND WEBSITES TODAY")
+        if (!historyOn) t.appendLine("The journey history setting is switched off on his phone, so there is nothing to show.")
+        else {
+            if (youtube.isEmpty() && websites.isEmpty()) t.appendLine("Nothing watched or browsed today.")
+            if (youtube.isNotEmpty()) { t.appendLine("YouTube:"); youtube.take(30).forEach { t.appendLine("  - $it") } }
+            if (websites.isNotEmpty()) { t.appendLine("Websites:"); websites.take(30).forEach { t.appendLine("  - $it") } }
+        }
 
         // ---------- HTML ----------
         val h = StringBuilder()
         h.append("""<!doctype html><html><body style="margin:0;background:#eef1f6;font-family:Arial,Helvetica,sans-serif;color:#1a2130">""")
         h.append("""<div style="max-width:600px;margin:0 auto;padding:16px">""")
-        h.append("""<div style="background:#10141c;color:#f2f5fa;border-radius:10px;padding:14px 16px;margin-bottom:12px"><div style="font-size:13px;color:#b8f03e;font-weight:bold">BLOCKWAY DAILY LOG</div><div style="font-size:20px;font-weight:bold;margin-top:4px">${esc(name)}, ${esc(dayLabel)}</div></div>""")
+        h.append("""<div style="background:#10141c;color:#f2f5fa;border-radius:10px;padding:14px 16px;margin-bottom:12px"><div style="font-size:13px;color:#b8f03e;font-weight:bold">DUGGU'S JOURNAL</div><div style="font-size:20px;font-weight:bold;margin-top:4px">${esc(name)}, ${esc(dayLabel)}</div></div>""")
         h.append("""<div style="background:#fff;border-radius:10px;padding:16px">""")
         h.append("""<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr>""")
         listOf(
@@ -119,6 +129,22 @@ object Digest {
             usage.apps.take(6).forEach { a -> h.append("""<div style="font-size:13px;padding:1px 0">${esc(a.label)}: ${ScreenTime.fmt(a.ms)}</div>""") }
             val known = week.filterNotNull()
             if (known.size > 1) h.append(p("Under target on ${known.count { it.totalMs <= target }} of the last ${known.size} days."))
+        }
+
+        section(h, "YouTube and websites today")
+        if (!historyOn) {
+            h.append("""<div style="background:#fff3e6;border-radius:8px;padding:10px 12px;font-size:14px"><b style="color:#a3470a">The journey history setting is switched off</b> on his phone, so YouTube and websites can't be shown. You can switch it back on in Settings, Accessibility, Duggu's Journal.</div>""")
+        } else if (youtube.isEmpty() && websites.isEmpty()) {
+            h.append(p("Nothing watched or browsed today."))
+        } else {
+            if (youtube.isNotEmpty()) {
+                h.append(p("<b>YouTube</b>"))
+                youtube.take(30).forEach { h.append("""<div style="font-size:13px;padding:1px 0">&#9654; ${esc(it)}</div>""") }
+            }
+            if (websites.isNotEmpty()) {
+                h.append(p("<b>Websites</b>"))
+                websites.take(30).forEach { h.append("""<div style="font-size:13px;padding:1px 0">${esc(it)}</div>""") }
+            }
         }
 
         if (includeWeek) {
