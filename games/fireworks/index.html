@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Fireworks</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #02030a; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #hint {
+    position: fixed; top: 6vh; left: 0; right: 0; text-align: center; pointer-events: none;
+    font: 600 clamp(16px, 2.6vh, 26px) system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: rgba(255,255,255,.85); letter-spacing: .04em; transition: opacity 1s;
+    text-shadow: 0 0 14px rgba(120,160,255,.7);
+  }
+  #finale {
+    position: fixed; left: 50%; bottom: calc(4vh + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    font: 800 clamp(16px, 2.4vh, 24px) system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: #1a0f00; background: linear-gradient(180deg, #ffe58a, #ffb703);
+    border: 0; border-radius: 999px; padding: .85em 1.6em; cursor: pointer;
+    box-shadow: 0 0 24px rgba(255,190,60,.55), 0 6px 18px rgba(0,0,0,.5);
+  }
+  #finale:active { transform: translateX(-50%) scale(.96); }
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<div id="hint">Tap anywhere to launch a firework ✨</div>
+<button id="finale">🎆 Happy New Year!</button>
+<script>
+const cv = document.getElementById('sky');
+const ctx = cv.getContext('2d');
+const hint = document.getElementById('hint');
+let W, H, dpr, skyline;
+
+const rockets = [];
+const sparks = [];
+const MAX_SPARKS = 2600;
+const palettes = [
+  ['#ff4d6d', '#ff8fa3', '#ffd6e0'],
+  ['#ffd166', '#ffe9a8', '#fff6d6'],
+  ['#4cc9f0', '#90e0ef', '#e0fbfc'],
+  ['#80ed99', '#c7f9cc', '#ffffff'],
+  ['#c77dff', '#e0aaff', '#ffffff'],
+  ['#ff9f1c', '#ffbf69', '#fff1d6'],
+];
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#02030a'; ctx.fillRect(0, 0, W, H);
+  skyline = buildSkyline();
+}
+
+// ---------- city skyline, drawn once ----------
+function buildSkyline() {
+  const c = document.createElement('canvas');
+  c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d');
+  g.scale(dpr, dpr);
+  const base = H;
+  // far layer
+  g.fillStyle = '#0b1026';
+  let x = 0;
+  while (x < W) {
+    const w = 30 + Math.random() * 60, h = H * (0.10 + Math.random() * 0.16);
+    g.fillRect(x, base - h, w, h); x += w + 2;
+  }
+  // near layer with windows
+  x = -10;
+  while (x < W) {
+    const w = 40 + Math.random() * 70, h = H * (0.06 + Math.random() * 0.14);
+    g.fillStyle = '#05070f'; g.fillRect(x, base - h, w, h);
+    if (Math.random() < 0.3) { // antenna
+      g.fillRect(x + w / 2 - 1, base - h - 18, 2, 18);
+    }
+    for (let wy = base - h + 8; wy < base - 8; wy += 12) {
+      for (let wx = x + 6; wx < x + w - 6; wx += 10) {
+        if (Math.random() < 0.28) {
+          g.fillStyle = Math.random() < 0.5 ? 'rgba(255,210,120,.85)' : 'rgba(255,240,200,.7)';
+          g.fillRect(wx, wy, 4, 5);
+        }
+      }
+    }
+    x += w + 3;
+  }
+  return c;
+}
+
+// ---------- rockets ----------
+function launch(tx, ty, delay = 0) {
+  const sx = tx + (Math.random() - 0.5) * W * 0.15;
+  rockets.push({
+    x: sx, y: H + 10, tx, ty, delay,
+    t: 0, dur: 650 + Math.random() * 350,
+    sx, sy: H + 10,
+    pal: palettes[(Math.random() * palettes.length) | 0],
+    shape: Math.random() < 0.18 ? 'ring' : (Math.random() < 0.25 ? 'willow' : 'peony'),
+    trail: []
+  });
+}
+
+function burst(r) {
+  const n = r.shape === 'willow' ? 110 : 150;
+  const speed = Math.min(W, H) * (r.shape === 'willow' ? 0.0042 : 0.0058);
+  for (let i = 0; i < n && sparks.length < MAX_SPARKS; i++) {
+    const a = (i / n) * Math.PI * 2 + Math.random() * 0.05;
+    const s = r.shape === 'ring' ? speed : speed * (0.25 + Math.random() * 0.85);
+    sparks.push({
+      x: r.x, y: r.y, px: r.x, py: r.y,
+      vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+      life: 1, decay: r.shape === 'willow' ? 0.0045 + Math.random() * 0.003 : 0.009 + Math.random() * 0.008,
+      color: r.pal[(Math.random() * r.pal.length) | 0],
+      glitter: Math.random() < 0.35,
+      drag: r.shape === 'willow' ? 0.975 : 0.962,
+      grav: r.shape === 'willow' ? 0.022 : 0.035
+    });
+  }
+  flash = Math.min(1, flash + 0.35);
+}
+
+let flash = 0;
+
+// ---------- input ----------
+function onTap(e) {
+  const p = e.touches ? e.touches[0] : e;
+  const ty = Math.min(p.clientY, H * 0.72);
+  launch(p.clientX, ty);
+  hint.style.opacity = 0;
+}
+cv.addEventListener('pointerdown', onTap);
+
+document.getElementById('finale').addEventListener('click', (e) => {
+  e.stopPropagation();
+  for (let i = 0; i < 14; i++) {
+    launch(W * (0.12 + Math.random() * 0.76), H * (0.12 + Math.random() * 0.42), i * 120);
+  }
+  hint.style.opacity = 0;
+});
+
+// gentle auto-show until the first tap, so the sky is never empty
+let idleTimer = 0;
+
+// ---------- loop ----------
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(48, now - last); last = now;
+  const k = dt / 16.67;
+
+  // fade previous frame for trails
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = `rgba(2,3,10,${0.22 * k})`;
+  ctx.fillRect(0, 0, W, H);
+
+  // flash glow on bursts
+  if (flash > 0.01) {
+    const g = ctx.createRadialGradient(W / 2, H * 0.35, 0, W / 2, H * 0.35, Math.max(W, H));
+    g.addColorStop(0, `rgba(120,140,255,${flash * 0.12})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    flash *= Math.pow(0.9, k);
+  }
+
+  ctx.globalCompositeOperation = 'lighter';
+
+  // rockets
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i];
+    if (r.delay > 0) { r.delay -= dt; continue; }
+    r.t += dt;
+    const p = Math.min(1, r.t / r.dur);
+    const e = 1 - Math.pow(1 - p, 3);
+    r.x = r.sx + (r.tx - r.sx) * e;
+    r.y = r.sy + (r.ty - r.sy) * e + Math.sin(r.t * 0.04) * 1.2;
+    r.trail.push([r.x, r.y]); if (r.trail.length > 12) r.trail.shift();
+    ctx.strokeStyle = 'rgba(255,220,160,.8)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+    ctx.beginPath(); r.trail.forEach(([x, y], j) => j ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+    ctx.fillStyle = '#fff6d6'; ctx.beginPath(); ctx.arc(r.x, r.y, 2.4, 0, 7); ctx.fill();
+    if (p >= 1) { burst(r); rockets.splice(i, 1); }
+  }
+
+  // sparks
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.px = s.x; s.py = s.y;
+    s.vx *= Math.pow(s.drag, k); s.vy = s.vy * Math.pow(s.drag, k) + s.grav * k;
+    s.x += s.vx * k; s.y += s.vy * k;
+    s.life -= s.decay * k;
+    if (s.life <= 0 || s.y > H + 20) { sparks.splice(i, 1); continue; }
+    let a = s.life;
+    if (s.glitter && s.life < 0.6) a *= Math.random() < 0.5 ? 1 : 0.15;
+    ctx.globalAlpha = a;
+    ctx.strokeStyle = s.color; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(s.px, s.py); ctx.lineTo(s.x, s.y); ctx.stroke();
+    ctx.fillStyle = s.color; ctx.beginPath(); ctx.arc(s.x, s.y, 1.6, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // skyline on top
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(skyline, 0, 0, W, H);
+
+  // idle auto-show
+  if (hint.style.opacity !== '0') {
+    idleTimer -= dt;
+    if (idleTimer <= 0) { launch(W * (0.2 + Math.random() * 0.6), H * (0.18 + Math.random() * 0.3)); idleTimer = 1100; }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+<!-- visitor counter (GoatCounter, no cookies) -->
+<script data-goatcounter="https://provaa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
