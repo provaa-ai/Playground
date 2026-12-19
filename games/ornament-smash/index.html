@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ornament Smash</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1a2e; touch-action: none; user-select: none; -webkit-user-select: none; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="g"></canvas>
+<script>
+const cv = document.getElementById('g');
+const ctx = cv.getContext('2d');
+let W, H, dpr, U;
+
+const COLORS = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a', '#8ecae6', '#c77dff'];
+let bricks = [], balls = [], sparks = [], drops = [], flakes = [];
+let paddle = { x: 0, w: 0, h: 0, y: 0, wideT: 0 };
+let score = 0, lives = 3, level = 1, state = 'start'; // start | play | over | clear
+let pointerX = null;
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  U = Math.min(W, H * 0.6) / 100;            // layout unit
+  paddle.h = 2.4 * U; paddle.y = H - 12 * U;
+  paddle.w = paddle.w || 22 * U;
+  if (!paddle.x) paddle.x = W / 2;
+  if (!flakes.length) for (let i = 0; i < 70; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .4, v: Math.random() * .5 + .2 });
+}
+
+function buildLevel() {
+  bricks = [];
+  const cols = 7, rows = 4 + Math.min(level, 4);
+  const gap = 1.4 * U, bw = (W - gap * (cols + 1)) / cols, r = Math.min(bw, 9 * U) * 0.42;
+  const top = 16 * U;
+  for (let row = 0; row < rows; row++) {
+    for (let c = 0; c < cols; c++) {
+      const off = row % 2 ? bw / 2 : 0;
+      const x = gap + c * (bw + gap) + bw / 2 + off;
+      if (x + r > W) continue;
+      bricks.push({ x, y: top + row * (r * 2 + gap), r, color: COLORS[(row + c) % COLORS.length], hp: row < level - 1 ? 2 : 1, power: Math.random() < 0.12 ? (Math.random() < .5 ? 'wide' : 'multi') : null, wob: Math.random() * 6 });
+    }
+  }
+}
+
+function newBall(stuck = true) {
+  const b = { x: paddle.x, y: paddle.y - 2 * U, vx: 0, vy: 0, r: 1.6 * U, stuck };
+  balls.push(b);
+  return b;
+}
+
+function launch() {
+  for (const b of balls) if (b.stuck) {
+    const sp = (0.95 + level * 0.06) * U;
+    const a = -Math.PI / 2 + (Math.random() - .5) * 0.7;
+    b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.stuck = false;
+  }
+}
+
+function start() {
+  score = 0; lives = 3; level = 1; balls = []; drops = []; paddle.w = 22 * U;
+  buildLevel(); newBall(); state = 'play';
+}
+
+function shatter(br) {
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI * 2, s = (Math.random() * 0.9 + 0.2) * U;
+    sparks.push({ x: br.x, y: br.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 0.3 * U, life: 1, c: Math.random() < .4 ? '#fff' : br.color, sz: Math.random() * 1.2 * U * .6 + .6 });
+  }
+}
+
+// ---------- input ----------
+function pointer(e) { pointerX = (e.touches ? e.touches[0].clientX : e.clientX); }
+cv.addEventListener('pointermove', pointer);
+cv.addEventListener('pointerdown', e => {
+  pointer(e);
+  if (state === 'start' || state === 'over') start();
+  else if (state === 'clear') { level++; balls = []; drops = []; buildLevel(); newBall(); state = 'play'; }
+  else launch();
+});
+addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') pointerX = (pointerX ?? paddle.x) - 6 * U;
+  if (e.key === 'ArrowRight') pointerX = (pointerX ?? paddle.x) + 6 * U;
+  if (e.key === ' ') { if (state !== 'play') start(); else launch(); }
+});
+
+// ---------- update ----------
+function update(k) {
+  for (const f of flakes) { f.y += f.v * k; f.x += Math.sin(f.y * 0.02) * .2; if (f.y > H) { f.y = -4; f.x = Math.random() * W; } }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i]; s.x += s.vx * k; s.y += s.vy * k; s.vy += 0.04 * U * k; s.vx *= .98; s.life -= 0.025 * k;
+    if (s.life <= 0) sparks.splice(i, 1);
+  }
+  if (state !== 'play') return;
+
+  if (pointerX !== null) paddle.x += (pointerX - paddle.x) * Math.min(1, 0.35 * k);
+  paddle.x = Math.max(paddle.w / 2, Math.min(W - paddle.w / 2, paddle.x));
+  if (paddle.wideT > 0) { paddle.wideT -= k; if (paddle.wideT <= 0) paddle.w = 22 * U; }
+
+  for (let i = balls.length - 1; i >= 0; i--) {
+    const b = balls[i];
+    if (b.stuck) { b.x = paddle.x; b.y = paddle.y - b.r - 1; continue; }
+    const steps = 3;
+    for (let s = 0; s < steps; s++) {
+      b.x += b.vx * k / steps; b.y += b.vy * k / steps;
+      if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx); }
+      if (b.x > W - b.r) { b.x = W - b.r; b.vx = -Math.abs(b.vx); }
+      if (b.y < b.r + 9 * U) { b.y = b.r + 9 * U; b.vy = Math.abs(b.vy); }
+      // paddle
+      if (b.vy > 0 && b.y + b.r > paddle.y && b.y < paddle.y + paddle.h && Math.abs(b.x - paddle.x) < paddle.w / 2 + b.r) {
+        const hit = (b.x - paddle.x) / (paddle.w / 2);
+        const sp = Math.hypot(b.vx, b.vy);
+        const a = -Math.PI / 2 + hit * 1.05;
+        b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; b.y = paddle.y - b.r;
+      }
+      // ornaments (circles)
+      for (let j = bricks.length - 1; j >= 0; j--) {
+        const br = bricks[j];
+        const dx = b.x - br.x, dy = b.y - br.y, d = Math.hypot(dx, dy);
+        if (d < b.r + br.r) {
+          const nx = dx / d, ny = dy / d, dot = b.vx * nx + b.vy * ny;
+          b.vx -= 2 * dot * nx; b.vy -= 2 * dot * ny;
+          b.x = br.x + nx * (b.r + br.r + 0.5); b.y = br.y + ny * (b.r + br.r + 0.5);
+          br.hp--;
+          if (br.hp <= 0) {
+            shatter(br); bricks.splice(j, 1); score += 10 * level;
+            if (br.power) drops.push({ x: br.x, y: br.y, type: br.power });
+          } else score += 2;
+          break;
+        }
+      }
+    }
+    if (b.y > H + b.r) balls.splice(i, 1);
+  }
+
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i]; d.y += 0.55 * U * k;
+    if (d.y > paddle.y && d.y < paddle.y + paddle.h * 3 && Math.abs(d.x - paddle.x) < paddle.w / 2 + 2 * U) {
+      if (d.type === 'wide') { paddle.w = 34 * U; paddle.wideT = 600; }
+      else { const src = balls.find(b => !b.stuck) || balls[0]; if (src) for (let n = 0; n < 2; n++) { const b = newBall(false); b.x = src.x; b.y = src.y; const a = -Math.PI / 2 + (n ? .5 : -.5); const sp = Math.hypot(src.vx, src.vy) || U; b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; } }
+      score += 25; drops.splice(i, 1);
+    } else if (d.y > H) drops.splice(i, 1);
+  }
+
+  if (!balls.length) { lives--; if (lives <= 0) state = 'over'; else newBall(); }
+  if (!bricks.length) state = 'clear';
+}
+
+// ---------- draw ----------
+function ornament(br, t) {
+  const { x, y, r, color } = br;
+  // string + cap
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x, y - r - 1.6 * U); ctx.lineTo(x, y - r); ctx.stroke();
+  ctx.fillStyle = '#d4af37'; ctx.fillRect(x - r * .28, y - r - r * .22, r * .56, r * .3);
+  const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.25, color); g.addColorStop(1, shade(color));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  if (br.hp > 1) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r * .7, 0, 7); ctx.stroke(); }
+  if (br.power) { ctx.fillStyle = '#fff'; ctx.font = `${r}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', x, y + r * .05); }
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .42, r * .22, r * .12, -.6, 0, 7); ctx.fill();
+}
+function shade(hex) { const n = parseInt(hex.slice(1), 16); const r = (n >> 16) * .45, g = ((n >> 8) & 255) * .45, b = (n & 255) * .45; return `rgb(${r|0},${g|0},${b|0})`; }
+
+function draw(t) {
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#0b1a2e'); bg.addColorStop(1, '#1d3557');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,255,255,.75)';
+  for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); }
+  // garland across the top
+  ctx.strokeStyle = '#2d6a4f'; ctx.lineWidth = 1.6 * U; ctx.beginPath();
+  for (let x = 0; x <= W; x += 4) ctx.lineTo(x, 12.5 * U + Math.sin(x / (W / 6) * Math.PI) * 1.5 * U); ctx.stroke();
+
+  for (const br of bricks) ornament(br, t);
+
+  for (const d of drops) {
+    ctx.fillStyle = d.type === 'wide' ? '#ffd166' : '#8ecae6';
+    ctx.beginPath(); ctx.arc(d.x, d.y, 2.6 * U, 0, 7); ctx.fill();
+    ctx.fillStyle = '#0b1a2e'; ctx.font = `bold ${2.6 * U}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(d.type === 'wide' ? '↔' : '×3', d.x, d.y + .2 * U);
+  }
+
+  ctx.globalCompositeOperation = 'lighter';
+  for (const s of sparks) { ctx.globalAlpha = Math.max(0, s.life); ctx.fillStyle = s.c; ctx.beginPath(); ctx.arc(s.x, s.y, s.sz, 0, 7); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+
+  // paddle: a candy cane bar
+  const px = paddle.x - paddle.w / 2;
+  ctx.save(); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(px, paddle.y, paddle.w, paddle.h, paddle.h / 2) : ctx.rect(px, paddle.y, paddle.w, paddle.h); ctx.clip();
+  ctx.fillStyle = '#fff'; ctx.fillRect(px, paddle.y, paddle.w, paddle.h);
+  ctx.fillStyle = '#e63946';
+  for (let x = px - paddle.h * 2; x < px + paddle.w; x += paddle.h * 1.6) { ctx.beginPath(); ctx.moveTo(x, paddle.y + paddle.h); ctx.lineTo(x + paddle.h * .8, paddle.y + paddle.h); ctx.lineTo(x + paddle.h * 1.6, paddle.y); ctx.lineTo(x + paddle.h * .8, paddle.y); ctx.fill(); }
+  ctx.restore();
+
+  // snowballs
+  for (const b of balls) {
+    const g = ctx.createRadialGradient(b.x - b.r * .3, b.y - b.r * .3, 1, b.x, b.y, b.r);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#b8d8f5');
+    ctx.fillStyle = g; ctx.shadowColor = 'rgba(180,220,255,.9)'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  }
+
+  // HUD
+  ctx.fillStyle = '#fff'; ctx.font = `700 ${3.6 * U}px system-ui`; ctx.textBaseline = 'middle';
+  ctx.textAlign = 'left'; ctx.fillText(`Score ${score}`, 4 * U, 5 * U);
+  ctx.textAlign = 'center'; ctx.fillText(`Level ${level}`, W / 2, 5 * U);
+  ctx.textAlign = 'right'; ctx.fillText('❤️'.repeat(Math.max(0, lives)), W - 4 * U, 5 * U);
+
+  if (state !== 'play') {
+    ctx.fillStyle = 'rgba(5,12,25,.6)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.font = `800 ${9 * U}px system-ui`;
+    const title = state === 'start' ? '🎄 Ornament Smash' : state === 'over' ? 'Game over' : 'Level clear! 🎉';
+    ctx.fillText(title, W / 2, H * .42);
+    ctx.font = `600 ${4.4 * U}px system-ui`;
+    ctx.fillText(state === 'over' ? `Score ${score} · tap to play again` : 'Tap to play', W / 2, H * .5);
+  } else if (balls.some(b => b.stuck)) {
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.textAlign = 'center'; ctx.font = `600 ${3.8 * U}px system-ui`;
+    ctx.fillText('Tap to throw the snowball', W / 2, paddle.y - 8 * U);
+  }
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(48, now - last); last = now;
+  update(dt / 16.67);
+  draw(now);
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', () => { resize(); });
+resize(); buildLevel();
+requestAnimationFrame(frame);
+</script>
+<!-- visitor counter (GoatCounter, no cookies) -->
+<script data-goatcounter="https://provaa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Your Name in Stars</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #03040d; touch-action: manipulation; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .bar {
+    position: fixed; left: 50%; bottom: calc(5vh + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    width: min(88vw, 460px); display: flex; gap: 8px; padding: 8px;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); border-radius: 999px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .bar input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff;
+    font-size: 18px; padding: 10px 14px; letter-spacing: .04em;
+  }
+  .bar input::placeholder { color: rgba(255,255,255,.5); }
+  .bar button {
+    border: 0; border-radius: 999px; padding: 10px 18px; font-weight: 700; font-size: 16px; cursor: pointer;
+    background: linear-gradient(180deg, #ffe08a, #ffb347); color: #2a1600;
+  }
+  .tip { position: fixed; top: 5vh; left: 0; right: 0; text-align: center; color: rgba(255,255,255,.7); font-size: 15px; letter-spacing: .08em; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="tip">✨ Tap anywhere to make it explode ✨</div>
+<form class="bar" id="f" autocomplete="off">
+  <input id="name" maxlength="14" placeholder="Type a name…" value="Stella">
+  <button type="submit">Make it</button>
+</form>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+let W, H, dpr;
+let parts = [];
+let stars = [];
+let targets = [];
+let mode = 'form';            // 'form' or 'burst'
+let burstT = 0;
+
+const COLORS = ['#ffffff', '#ffe9a8', '#ffd166', '#a8d8ff', '#cdb4ff', '#ffc8dd'];
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  stars = Array.from({ length: Math.round(W * H / 2500) }, () => ({
+    x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.2 + 0.2, p: Math.random() * 6.28, s: 0.5 + Math.random()
+  }));
+  setName(document.getElementById('name').value || 'Stella');
+}
+
+// sample the pixels of the text to get target points
+function sampleText(text) {
+  const off = document.createElement('canvas');
+  off.width = W; off.height = H;
+  const o = off.getContext('2d');
+  let size = Math.min(W / (text.length * 0.62 + 0.5), H * 0.3);
+  o.font = `900 ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  o.textAlign = 'center'; o.textBaseline = 'middle';
+  o.fillStyle = '#fff';
+  o.fillText(text, W / 2, H * 0.44);
+  const data = o.getImageData(0, 0, W, H).data;
+  const pts = [];
+  const step = Math.max(3, Math.round(Math.sqrt(W * H) / 260));
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) {
+      if (data[(y * W + x) * 4 + 3] > 128) pts.push([x + (Math.random() - .5) * step * .6, y + (Math.random() - .5) * step * .6]);
+    }
+  }
+  return pts;
+}
+
+function setName(text) {
+  targets = sampleText(text.trim() || 'Stella');
+  // keep existing particles where possible, add or remove to match
+  while (parts.length < targets.length) {
+    parts.push({
+      x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0,
+      c: COLORS[(Math.random() * COLORS.length) | 0], r: 0.8 + Math.random() * 1.6, tw: Math.random() * 6.28
+    });
+  }
+  parts.length = targets.length;
+  // shuffle targets so particles fly in from everywhere
+  for (let i = targets.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [targets[i], targets[j]] = [targets[j], targets[i]]; }
+  parts.forEach((p, i) => { p.tx = targets[i][0]; p.ty = targets[i][1]; });
+  mode = 'form';
+}
+
+function explode(cx, cy) {
+  for (const p of parts) {
+    const dx = p.x - cx, dy = p.y - cy;
+    const d = Math.hypot(dx, dy) + 1;
+    const f = (8 + Math.random() * 14) * Math.min(1.6, 260 / d + 0.4);
+    const a = Math.atan2(dy, dx) + (Math.random() - .5) * 0.9;
+    p.vx = Math.cos(a) * f; p.vy = Math.sin(a) * f;
+  }
+  mode = 'burst'; burstT = 0;
+}
+
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  setName(document.getElementById('name').value);
+  document.getElementById('name').blur();
+});
+cv.addEventListener('pointerdown', e => explode(e.clientX, e.clientY));
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(48, now - last); last = now;
+  const k = dt / 16.67;
+
+  // background with a little trail
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = `rgba(3,4,13,${Math.min(1, 0.35 * k)})`;
+  ctx.fillRect(0, 0, W, H);
+  const neb = ctx.createRadialGradient(W * .5, H * .42, 0, W * .5, H * .42, Math.max(W, H) * .7);
+  neb.addColorStop(0, 'rgba(70,60,160,.06)'); neb.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = neb; ctx.fillRect(0, 0, W, H);
+  for (const s of stars) {
+    ctx.globalAlpha = 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(now * 0.002 * s.s + s.p));
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.29); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (mode === 'burst') { burstT += dt; if (burstT > 900) mode = 'form'; }
+
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of parts) {
+    if (mode === 'form') {
+      // swirl back: spring toward target plus a sideways curl
+      const dx = p.tx - p.x, dy = p.ty - p.y;
+      const d = Math.hypot(dx, dy);
+      p.vx += dx * 0.012 * k - dy * 0.004 * k * Math.min(1, d / 200);
+      p.vy += dy * 0.012 * k + dx * 0.004 * k * Math.min(1, d / 200);
+      p.vx *= Math.pow(0.86, k); p.vy *= Math.pow(0.86, k);
+    } else {
+      p.vx *= Math.pow(0.95, k); p.vy *= Math.pow(0.95, k);
+    }
+    p.x += p.vx * k; p.y += p.vy * k;
+    p.tw += 0.08 * k;
+    const glow = 0.55 + 0.45 * Math.sin(p.tw);
+    ctx.globalAlpha = 0.35 * glow;
+    ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3, 0, 6.29); ctx.fill();
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.29); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(loop);
+}
+
+addEventListener('resize', resize);
+resize();
+requestAnimationFrame(loop);
+</script>
+<!-- visitor counter (GoatCounter, no cookies) -->
+<script data-goatcounter="https://provaa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
