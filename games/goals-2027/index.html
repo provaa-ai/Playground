@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2027 Goals · Planner</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--ink:#1f2433;--mut:#7c8090;--a:#4f6bed;--b:#14a37f;--c:#e8833a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:22px 16px 90px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:4px}
+.year{font-size:13px;letter-spacing:.16em;color:var(--mut);font-weight:700}
+h1{font-size:30px;line-height:1.1;margin:4px 0 2px;font-weight:800}
+.sub{font-size:13px;color:var(--mut);margin-bottom:16px}
+.sample{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;background:#e6e1d6;color:#6b6555;padding:3px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.today{background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.today b{font-size:22px}
+.today small{display:block;font-size:11.5px;opacity:.7;margin-top:2px}
+.fire{font-size:26px}
+.goal{background:var(--card);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 2px 12px rgba(30,30,50,.06);position:relative;overflow:hidden}
+.row{display:flex;gap:14px;align-items:center}
+.ring{flex:none;width:64px;height:64px;position:relative}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px}
+.gt{flex:1;min-width:0}
+.gt h3{font-size:17px;font-weight:800}
+.gt p{font-size:12px;color:var(--mut);margin-top:2px}
+.step{margin-top:12px;display:flex;align-items:center;gap:10px;background:#f6f5f1;border-radius:14px;padding:10px 12px;cursor:pointer;user-select:none}
+.box{flex:none;width:26px;height:26px;border-radius:8px;border:2.5px solid #c9c6bd;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px}
+.step.done .box{border-color:transparent}
+.step .txt{flex:1;font-size:13.5px;line-height:1.3}
+.step.done .txt{color:var(--mut);text-decoration:line-through}
+.streak{font-size:12px;font-weight:800;white-space:nowrap}
+.plan{max-height:0;overflow:hidden}
+.plan ol{list-style:none;margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.plan li{font-size:11.5px;line-height:1.3;background:#f6f5f1;border-radius:10px;padding:7px 8px}
+.plan li b{display:block;font-size:10px;letter-spacing:.08em;color:var(--mut)}
+.plan li.now{outline:2px solid currentColor}
+.chev{font-size:12px;color:var(--mut);font-weight:700;margin-top:8px;display:block;text-align:right}
+.add{display:flex;gap:8px;margin-top:6px}
+.add input{flex:1;border:0;background:#fff;border-radius:14px;padding:12px 14px;font-size:14px;outline:none}
+.add button{border:0;background:var(--ink);color:#fff;border-radius:14px;padding:0 16px;font-weight:800;font-size:14px}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="wrap">
+  <div class="top"><span class="year">MY 2027</span></div>
+  <h1>Big goals, tiny daily steps.</h1>
+  <p class="sub">Tap a step when it's done. Tap a goal to see its 12-month plan.<span class="sample">SAMPLE GOALS</span></p>
+  <div class="today"><div><b id="doneN">0 of 3</b><small>daily steps done today</small></div><div class="fire" id="fireT">🔥 0</div></div>
+  <div id="goals"></div>
+  <div class="add"><input id="newg" placeholder="Add your own goal…"><button onclick="addGoal()">Add</button></div>
+</div>
+<script>
+const G=[
+ {t:"Run a 10K",c:"#4f6bed",p:"Race day in October",step:"Walk or jog 20 minutes",streak:11,pct:.18,m:["Walk 20 min, 4 days a week","Jog/walk mix, 3 km","Run 3 km without stopping","Sign up for a fall 10K","Run 5 km","Add one hill day a week","Run 6 km","Run 7 km, easy pace","Run 8 km","Taper: two easy weeks","Race day: 10K!","Rest, then pick the next race"]},
+ {t:"Save $5,000",c:"#14a37f",p:"About $14 a day",step:"Move $14 to savings",streak:23,pct:.31,m:["Open a separate savings account","Automate $100 a week","Cancel 2 unused subscriptions","Reach $1,000","Sell 3 things you don't use","Reach $2,000","Cook at home 5 nights a week","Reach $3,000","Put any bonus straight in","Reach $4,000","Holiday budget, no debt","Reach $5,000!"]},
+ {t:"Read 24 books",c:"#e8833a",p:"Two books a month",step:"Read 15 pages",streak:6,pct:.09,m:["Pick 6 books you're excited about","Books 1–2: read before bed","Books 3–4: try an audiobook","Books 5–6","Books 7–8: join a book club","Books 9–10","Books 11–12: halfway there","Books 13–14","Books 15–16","Books 17–18","Books 19–22: cozy fall reads","Books 23–24!"]}];
+const done=G.map(()=>false), open=G.map(()=>false), shown=G.map(g=>g.pct);
+const root=document.getElementById('goals');
+function draw(){root.innerHTML='';G.forEach((g,i)=>{const r=26,C=2*Math.PI*r,v=shown[i];
+ root.insertAdjacentHTML('beforeend',`<div class="goal" style="color:${g.c}"><div class="row" onclick="tog(${i})"><div class="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="${r}" stroke="#eeece6" stroke-width="7" fill="none"/><circle id="rc${i}" cx="32" cy="32" r="${r}" stroke="${g.c}" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-v)}"/></svg><span id="rt${i}" style="color:var(--ink)">${Math.round(v*100)}%</span></div><div class="gt"><h3 style="color:var(--ink)">${g.t}</h3><p>${g.p}</p></div></div>
+ <div class="step ${done[i]?'done':''}" id="st${i}" onclick="check(${i},event)"><div class="box" style="${done[i]?'background:'+g.c:''}">${done[i]?'✓':''}</div><div class="txt" style="color:${done[i]?'':'var(--ink)'}">Today: ${g.step}</div><div class="streak">🔥 <span id="sk${i}">${g.streak}</span></div></div>
+ <div class="plan" id="pl${i}" style="max-height:${open[i]?600:0}px"><ol>${g.m.map((x,k)=>`<li class="${k==0?'now':''}" style="color:${k==0?g.c:'var(--ink)'}"><b>${["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"][k]}</b>${x}</li>`).join('')}</ol></div>
+ <span class="chev">${open[i]?'Hide plan ▲':'See 12-month plan ▼'}</span></div>`)});
+ const n=done.filter(Boolean).length;document.getElementById('doneN').textContent=`${n} of ${G.length}`;
+ document.getElementById('fireT').textContent='🔥 '+G.reduce((a,g)=>a+g.streak,0)}
+function tog(i){open[i]=!open[i];draw()}
+const tw=[];
+function check(i,e){e.stopPropagation();if(done[i])return;done[i]=true;G[i].streak++;tw.push({i,from:shown[i],to:Math.min(1,shown[i]+.04),t0:null});
+ const r=e.currentTarget.getBoundingClientRect();burst(r.left+24,r.top+r.height/2,G[i].c);draw()}
+function addGoal(){const v=document.getElementById('newg').value.trim();if(!v)return;
+ G.push({t:v,c:["#8a5cf6","#d94f7a","#2e9bd6"][G.length%3],p:"Your own goal",step:"Do one small thing",streak:0,pct:0,m:Array(12).fill(0).map((_,k)=>k==11?"Goal reached!":"Milestone "+(k+1)+": you decide")});
+ done.push(false);open.push(false);shown.push(0);document.getElementById('newg').value='';draw()}
+const cv=document.getElementById('fx'),cx=cv.getContext('2d');let P=[];
+function size(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}size();addEventListener('resize',size);
+function burst(x,y,c){const cols=[c,'#ffd23f','#ff6b8b','#5ad1b5'];for(let k=0;k<46;k++){const a=Math.random()*Math.PI*2,s=2+Math.random()*5;P.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-3,life:1,c:cols[k%4],r:2+Math.random()*3,rot:Math.random()*6})}}
+let last=null;
+function loop(t){const dt=last===null?16:Math.min(40,t-last);last=t;
+ tw.forEach(w=>{if(w.t0===null)w.t0=t;const e=Math.min(1,(t-w.t0)/600),k=1-Math.pow(1-e,3);shown[w.i]=w.from+(w.to-w.from)*k;
+  const r=26,C=2*Math.PI*r,el=document.getElementById('rc'+w.i),tx=document.getElementById('rt'+w.i);if(el){el.setAttribute('stroke-dashoffset',C*(1-shown[w.i]));tx.textContent=Math.round(shown[w.i]*100)+'%'}});
+ for(let j=tw.length-1;j>=0;j--)if(tw[j].t0!==null&&t-tw[j].t0>600)tw.splice(j,1);
+ const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);
+ P.forEach(p=>{p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.18*dt/16;p.life-=.016*dt/16;p.rot+=.2;cx.save();cx.globalAlpha=Math.max(0,p.life);cx.fillStyle=p.c;cx.translate(p.x*d,p.y*d);cx.rotate(p.rot);cx.fillRect(-p.r*d,-p.r*d/2,p.r*2*d,p.r*d);cx.restore()});
+ P=P.filter(p=>p.life>0);requestAnimationFrame(loop)}
+draw();requestAnimationFrame(loop);
+</script>
+<!-- visitor counter (GoatCounter, no cookies) -->
+<script data-goatcounter="https://provaa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

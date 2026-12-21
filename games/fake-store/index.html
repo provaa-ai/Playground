@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hollow Pine Home · DEMO fake store</title>
+<style>
+:root{--ink:#2b2420;--cream:#fbf6ef;--sand:#efe4d4;--rust:#c2552d;--pine:#2f4a3a;--gold:#d9a441}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--cream);color:var(--ink);-webkit-font-smoothing:antialiased}
+.demo{position:sticky;top:0;z-index:20;background:#111;color:#fff;font-weight:800;font-size:12px;letter-spacing:.06em;text-align:center;padding:7px 10px}
+.demo b{color:#ffd23f}
+.promo{background:var(--rust);color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px}
+.promo span{font-variant-numeric:tabular-nums;background:rgba(0,0,0,.22);padding:2px 6px;border-radius:5px;margin-left:4px}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;border-bottom:1px solid #eadfce}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:20px;font-weight:700;color:var(--pine);display:flex;align-items:center;gap:7px}
+.logo svg{width:22px;height:22px}
+.icons{display:flex;gap:14px;font-size:13px;color:#7a6a5c}
+.cart{position:relative;font-weight:700;color:var(--ink)}
+.cart i{position:absolute;top:-8px;right:-10px;background:var(--rust);color:#fff;font-style:normal;font-size:10px;border-radius:9px;padding:1px 5px}
+.hero{margin:14px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#2f4a3a,#1d3127);color:#fff;padding:22px 18px 18px;position:relative}
+.hero h1{font-family:Georgia,serif;font-size:27px;line-height:1.12;margin-bottom:8px}
+.hero p{font-size:13px;opacity:.85;margin-bottom:14px;max-width:210px}
+.hero .btn{display:inline-block;background:var(--gold);color:#1b1410;font-weight:800;font-size:13px;padding:10px 16px;border-radius:30px}
+.hero svg.deco{position:absolute;right:-6px;bottom:-4px;width:150px;opacity:.95}
+.trust{display:flex;justify-content:space-around;font-size:11px;color:#6d5e50;padding:4px 10px 10px}
+.trust div{text-align:center}
+.trust b{display:block;font-size:13px;color:var(--ink)}
+h2{font-family:Georgia,serif;font-size:19px;padding:8px 16px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-family:inherit;font-size:12px;color:var(--rust);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 18px}
+.card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(60,40,20,.08);position:relative}
+.card .img{height:124px;display:flex;align-items:center;justify-content:center}
+.card .img svg{width:86px;height:86px}
+.off{position:absolute;top:8px;left:8px;background:var(--rust);color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:6px}
+.info{padding:9px 10px 11px}
+.info h3{font-size:13px;font-weight:700;margin-bottom:3px;line-height:1.25}
+.stars{color:var(--gold);font-size:12px;letter-spacing:1px}
+.stars span{color:#9a8a7a;font-size:10.5px;letter-spacing:0;margin-left:3px}
+.price{margin:5px 0 8px;font-size:15px;font-weight:800}
+.price s{color:#a2968a;font-weight:500;font-size:12px;margin-left:5px}
+.buy{display:block;width:100%;border:0;border-radius:9px;background:var(--pine);color:#fff;font-weight:800;font-size:12.5px;padding:8px 0;cursor:pointer}
+.stock{font-size:10.5px;color:var(--rust);font-weight:700;margin-top:6px}
+footer{background:#efe4d4;padding:18px 16px 26px;font-size:11.5px;color:#6d5e50;line-height:1.6}
+footer b{color:var(--ink)}
+.watermark{position:fixed;inset:0;pointer-events:none;z-index:5;display:flex;align-items:center;justify-content:center}
+.watermark div{transform:rotate(-28deg);font-size:64px;font-weight:900;color:rgba(194,85,45,.07);letter-spacing:.1em}
+#modal{position:fixed;inset:0;background:rgba(20,14,10,.6);z-index:40;display:none;align-items:flex-end;justify-content:center}
+#modal.show{display:flex}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 18px 26px;transform:translateY(100%);transition:none}
+.sheet .tag{display:inline-block;background:#111;color:#ffd23f;font-size:11px;font-weight:800;letter-spacing:.08em;padding:4px 9px;border-radius:6px;margin-bottom:10px}
+.sheet h4{font-family:Georgia,serif;font-size:22px;line-height:1.2;margin-bottom:6px}
+.sheet p.sub{font-size:13px;color:#6d5e50;margin-bottom:12px}
+.sheet ol{list-style:none;counter-reset:c}
+.sheet li{counter-increment:c;display:flex;gap:10px;font-size:13.5px;line-height:1.35;padding:8px 0;border-top:1px solid #f0e8dc;opacity:0}
+.sheet li::before{content:counter(c);flex:none;width:22px;height:22px;border-radius:50%;background:var(--rust);color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sheet .src{font-size:10.5px;color:#9a8a7a;margin-top:10px}
+.sheet .close{margin-top:12px;width:100%;border:0;border-radius:11px;background:var(--pine);color:#fff;font-weight:800;padding:11px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="demo">⚠ <b>DEMO</b> · NOT A REAL STORE · NOTHING HERE IS FOR SALE</div>
+<div class="watermark"><div>DEMO</div></div>
+<div class="promo">🎄 HOLIDAY SALE · UP TO 85% OFF · ENDS IN <span id="timer">02:59:59</span></div>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2 4 13h4l-3 5h5v4h4v-4h5l-3-5h4z" fill="#2f4a3a"/></svg>Hollow Pine</div>
+  <div class="icons"><span>Search</span><span class="cart">Cart<i id="cc">2</i></span></div>
+</header>
+<section class="hero">
+  <h1>Cozy home,<br>tiny prices.</h1>
+  <p>Hand-finished throws, mugs and candles. Free shipping on every order.</p>
+  <span class="btn">Shop the sale →</span>
+  <svg class="deco" viewBox="0 0 160 110"><rect x="18" y="52" width="60" height="50" rx="6" fill="#d9a441"/><rect x="18" y="52" width="60" height="10" fill="#c2552d"/><path d="M48 30c-6 8 6 10 0 22" stroke="#fbf6ef" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="92" y="40" width="44" height="62" rx="5" fill="#fbf6ef"/><rect x="110" y="26" width="8" height="16" rx="3" fill="#2b2420"/><path d="M114 14c-6 6 0 12 0 12s6-6 0-12z" fill="#ffd23f"/><rect x="96" y="58" width="36" height="6" fill="#c2552d"/></svg>
+</section>
+<div class="trust"><div><b>4.9★</b>rating</div><div><b>50K+</b>orders</div><div><b>Free</b>shipping</div><div><b>30-day</b>returns</div></div>
+<h2>Holiday best sellers <small>Selling fast</small></h2>
+<div class="grid" id="grid"></div>
+<footer><b>Hollow Pine Home</b> is an invented brand. This page was built by Claude from one prompt to show how real a fake store can look. Every number, rating and price on it is made up. There is no checkout.</footer>
+<div id="modal"><div class="sheet" id="sheet">
+  <span class="tag">THIS STORE IS FAKE</span>
+  <h4>It looked real, right? Check these before you pay.</h4>
+  <p class="sub">The FBI's holiday shopping tips:</p>
+  <ol>
+    <li>A deal that seems too good to be true usually is. Skip it.</li>
+    <li>Asked to pay by gift card or crypto? Walk away.</li>
+    <li>Check reviews and the seller's contact details, even when a friend shared the link.</li>
+    <li>Avoid unknown sites. Scam sites can copy real retailers closely.</li>
+    <li>Watch your card statements. Fake charges can show up weeks later.</li>
+    <li>Scammed? Report it at ic3.gov and call your bank right away.</li>
+  </ol>
+  <p class="src">Source: FBI Boston holiday scam warning, Nov 2026. A polished look proves nothing.</p>
+  <button class="close" onclick="closeM()">Got it</button>
+</div></div>
+<script>
+const P=[
+ ["Chunky Knit Throw",189,29,"#efe4d4","throw",4.9,2318,7],
+ ["Stoneware Mug Set",96,19,"#e7eef0","mug",4.8,1544,4],
+ ["Pine & Ember Candle",64,12,"#f3e3d3","candle",5.0,3962,9],
+ ["Linen Pillow Pair",120,24,"#ece6dc","pillow",4.8,987,3],
+ ["Wool House Slippers",110,22,"#e9e1f0","slipper",4.9,1675,6],
+ ["Brass Star Lantern",148,27,"#f1e9d6","lantern",4.9,812,2]];
+const IMG={
+ throw:'<svg viewBox="0 0 100 100"><rect x="14" y="24" width="72" height="56" rx="10" fill="#c2552d"/><path d="M14 40h72M14 56h72M14 72h72" stroke="#e58a62" stroke-width="5"/><path d="M30 80v10M44 80v10M58 80v10M72 80v10" stroke="#c2552d" stroke-width="4" stroke-linecap="round"/></svg>',
+ mug:'<svg viewBox="0 0 100 100"><rect x="18" y="34" width="42" height="46" rx="8" fill="#2f4a3a"/><path d="M60 44h8a10 10 0 0 1 0 20h-8" stroke="#2f4a3a" stroke-width="6" fill="none"/><rect x="50" y="50" width="34" height="34" rx="7" fill="#d9a441"/><path d="M38 18c-5 6 5 8 0 14" stroke="#9fb3ad" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ candle:'<svg viewBox="0 0 100 100"><rect x="28" y="40" width="44" height="48" rx="6" fill="#fbf6ef" stroke="#c9b9a3" stroke-width="2"/><rect x="28" y="58" width="44" height="12" fill="#2f4a3a"/><rect x="48" y="28" width="4" height="12" fill="#2b2420"/><path d="M50 10c-8 8 0 18 0 18s8-10 0-18z" fill="#f2a23a"/></svg>',
+ pillow:'<svg viewBox="0 0 100 100"><path d="M16 30q34-10 68 0q-6 20 0 40q-34 10-68 0q6-20 0-40z" fill="#d6c5ad"/><path d="M28 44q22-6 44 0q-4 8 0 16q-22 6-44 0q4-8 0-16z" fill="#2f4a3a" opacity=".85"/></svg>',
+ slipper:'<svg viewBox="0 0 100 100"><path d="M14 66c0-18 20-26 40-26s34 8 34 18-8 16-24 16H24c-6 0-10-3-10-8z" fill="#8b6fb0"/><path d="M48 40c10 0 22 6 24 18H40c0-10 2-18 8-18z" fill="#fbf6ef"/></svg>',
+ lantern:'<svg viewBox="0 0 100 100"><path d="M50 12l10 22 24 2-18 16 6 24-22-13-22 13 6-24-18-16 24-2z" fill="#d9a441"/><circle cx="50" cy="48" r="9" fill="#fff4c9"/></svg>'};
+const g=document.getElementById('grid');
+P.forEach((p,i)=>{const off=Math.round((1-p[2]/p[1])*100);
+ g.insertAdjacentHTML('beforeend',`<div class="card"><span class="off">-${off}%</span><div class="img" style="background:${p[3]}">${IMG[p[4]]}</div><div class="info"><h3>${p[0]}</h3><div class="stars">★★★★★<span>${p[5]} (${p[6].toLocaleString()})</span></div><div class="price">$${p[2]}<s>$${p[1]}</s></div><button class="buy" onclick="buy()">Buy now</button><div class="stock">Only ${p[7]} left</div></div></div>`)});
+// countdown runs on the page clock so it also works when recorded
+let t0=null;function tick(t){if(t0===null)t0=t;const left=Math.max(0,10799-Math.floor((t-t0)/1000));
+ const h=String(Math.floor(left/3600)).padStart(2,'0'),m=String(Math.floor(left%3600/60)).padStart(2,'0'),s=String(left%60).padStart(2,'0');
+ document.getElementById('timer').textContent=`${h}:${m}:${s}`;anim(t);requestAnimationFrame(tick)}
+let openAt=null;const M=document.getElementById('modal'),S=document.getElementById('sheet');
+function buy(){M.classList.add('show');openAt=null;document.getElementById('cc').textContent='3'}
+function closeM(){M.classList.remove('show');openAt=null;S.style.transform='translateY(100%)';S.querySelectorAll('li').forEach(l=>l.style.opacity=0)}
+function anim(t){if(!M.classList.contains('show'))return;if(openAt===null)openAt=t;const e=Math.min(1,(t-openAt)/350),k=1-Math.pow(1-e,3);
+ S.style.transform=`translateY(${(1-k)*100}%)`;S.querySelectorAll('li').forEach((l,i)=>{l.style.opacity=Math.max(0,Math.min(1,((t-openAt)-300-i*160)/250))})}
+M.addEventListener('click',e=>{if(e.target===M)closeM()});
+requestAnimationFrame(tick);
+</script>
+<!-- visitor counter (GoatCounter, no cookies) -->
+<script data-goatcounter="https://provaa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
