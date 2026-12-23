@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Starry night</title>
+<style>html,body{margin:0;height:100%;background:#050714;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+<script>
+const c=document.getElementById('sky'),x=c.getContext('2d');let W,H,stars=[],shoots=[],next=600,last=null;
+function resize(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+ stars=[];for(let i=0;i<260;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:.6+Math.random()*1.6,h:Math.random()<.2?210:Math.random()<.5?45:0})}
+resize();addEventListener('resize',resize);
+function spawn(){const fromLeft=Math.random()<.5,a=(fromLeft?.35:Math.PI-.35)+(Math.random()-.5)*.35,v=9+Math.random()*7;
+ shoots.push({x:fromLeft?Math.random()*W*.5-40:W*.5+Math.random()*W*.5+40,y:Math.random()*H*.45,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,trail:[],hue:190+Math.random()*60})}
+function draw(t){const dt=last===null?16:Math.min(40,t-last);last=t;const k=dt/16;
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#050714');g.addColorStop(.6,'#0d1436');g.addColorStop(1,'#231a4a');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const m=x.createRadialGradient(W*.5,H*1.05,10,W*.5,H*1.05,H*.7);m.addColorStop(0,'rgba(120,90,200,.35)');m.addColorStop(1,'rgba(120,90,200,0)');x.fillStyle=m;x.fillRect(0,0,W,H);
+ for(const s of stars){const a=.45+.55*Math.sin(t/1000*s.s+s.p);x.globalAlpha=a;x.fillStyle=s.h?`hsl(${s.h},80%,85%)`:'#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill()}
+ x.globalAlpha=1;next-=dt;if(next<=0){spawn();if(Math.random()<.25)spawn();next=900+Math.random()*1100}
+ x.globalCompositeOperation='lighter';
+ for(const s of shoots){s.trail.push({x:s.x,y:s.y});if(s.trail.length>26)s.trail.shift();s.x+=s.vx*k;s.y+=s.vy*k;s.life-=.012*k;
+  for(let i=1;i<s.trail.length;i++){const a=i/s.trail.length*s.life;x.strokeStyle=`hsla(${s.hue},100%,${60+a*30}%,${a})`;x.lineWidth=a*4+.4;x.lineCap='round';x.beginPath();x.moveTo(s.trail[i-1].x,s.trail[i-1].y);x.lineTo(s.trail[i].x,s.trail[i].y);x.stroke()}
+  const h=x.createRadialGradient(s.x,s.y,0,s.x,s.y,16);h.addColorStop(0,`rgba(255,255,255,${s.life})`);h.addColorStop(1,'rgba(160,200,255,0)');x.fillStyle=h;x.beginPath();x.arc(s.x,s.y,16,0,6.28);x.fill()}
+ x.globalCompositeOperation='source-over';shoots=shoots.filter(s=>s.life>0&&s.x>-80&&s.x<W+80&&s.y<H+80);
+ requestAnimationFrame(draw)}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>

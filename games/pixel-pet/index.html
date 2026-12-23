@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Mochi · the pet that looks after you</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:linear-gradient(180deg,#ffe9d6 0%,#ffd3c4 45%,#f7b9c6 100%);color:#4a3340;overflow:hidden;user-select:none}
+#stage{position:fixed;inset:0;display:flex;flex-direction:column}
+canvas{flex:1;width:100%;display:block;min-height:0}
+.bubble{position:absolute;left:50%;top:9%;transform:translateX(-50%);background:#fff;border-radius:22px;padding:12px 18px;font-size:16px;font-weight:700;box-shadow:0 8px 24px rgba(120,60,80,.18);max-width:84%;text-align:center;line-height:1.3}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;border:9px solid transparent;border-top-color:#fff;border-bottom:0}
+.panel{background:rgba(255,255,255,.82);backdrop-filter:blur(8px);border-radius:26px 26px 0 0;padding:14px 16px 20px;box-shadow:0 -6px 24px rgba(120,60,80,.12)}
+.row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.row b{font-size:14px;letter-spacing:.02em}
+.row span{font-size:13px;color:#8a6a78;font-weight:600}
+.glasses{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin-bottom:12px}
+.glass{height:44px;border-radius:5px 5px 11px 11px;border:2.5px solid #7cc4e8;background:#fff;position:relative;overflow:hidden;cursor:pointer}
+.glass i{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#8fd6f7,#4fb1e6)}
+.mood{height:12px;border-radius:8px;background:#f3dbe2;overflow:hidden;margin-bottom:12px}
+.mood i{display:block;height:100%;width:30%;border-radius:8px;background:linear-gradient(90deg,#ff9fb5,#ff6f91)}
+.btn{width:100%;border:0;border-radius:16px;padding:13px;font-size:16px;font-weight:800;color:#fff;background:#7a5cc9;cursor:pointer}
+.btn.on{background:#3fb58a}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c"></canvas>
+  <div class="bubble" id="say">Hi! I'm Mochi. Tap me!</div>
+  <div class="panel">
+    <div class="row"><b>💧 Water today</b><span id="wn">0 of 8 glasses</span></div>
+    <div class="glasses" id="gl"></div>
+    <div class="row"><b>💗 Mochi's mood</b><span id="mn">Sleepy</span></div>
+    <div class="mood"><i id="mb"></i></div>
+    <button class="btn" id="st">🧘 Stretch with Mochi (30 s)</button>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('c'),cx=cv.getContext('2d');let W,H,D;
+function size(){D=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*D;cv.height=H*D}size();addEventListener('resize',size);
+const S={water:0,shown:[0,0,0,0,0,0,0,0],mood:.3,moodShown:.3,squish:0,joy:0,blinkAt:1200,blink:0,stretch:0,stretchEnd:0,hearts:[],drops:[],look:{x:0,y:0},say:"Hi! I'm Mochi. Tap me!"};
+const gl=document.getElementById('gl');for(let i=0;i<8;i++)gl.insertAdjacentHTML('beforeend',`<div class="glass" data-i="${i}"><i></i></div>`);
+const LINES={tap:["Hehe, that tickles!","You're doing great today.","Boop! Now sip some water?","I like hanging out with you."],
+ water:["Yum! One glass down.","Nice sip! Keep it up.","Halfway there. So proud!","Hydration hero!","Your brain says thank you.","Almost done for today!","One more to go!","All 8! You're glowing ✨"]};
+let now=0;
+function say(t){S.say=t;document.getElementById('say').textContent=t}
+function moodName(m){return m<.35?"Sleepy":m<.55?"Okay":m<.8?"Happy":"Thriving"}
+function hud(){document.getElementById('wn').textContent=`${S.water} of 8 glasses`;document.getElementById('mn').textContent=moodName(S.mood)}
+gl.addEventListener('click',e=>{const g=e.target.closest('.glass');if(!g||S.water>=8)return;S.water++;S.mood=Math.min(1,S.mood+.08);S.joy=1;say(LINES.water[S.water-1]);
+ for(let k=0;k<10;k++)S.drops.push({x:W/2+(Math.random()-.5)*120,y:H*.62,vy:-3-Math.random()*4,vx:(Math.random()-.5)*4,life:1});hud()});
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(Math.hypot(x-W/2,y-H*.6)<Math.min(W,H)*.34){S.squish=1;S.joy=1;S.mood=Math.min(1,S.mood+.03);say(LINES.tap[Math.floor(Math.random()*4)]);
+  for(let k=0;k<7;k++)S.hearts.push({x:x+(Math.random()-.5)*70,y:y-20,vy:-1.4-Math.random()*1.6,life:1,s:10+Math.random()*10});hud()}});
+const sb=document.getElementById('st');
+sb.addEventListener('click',()=>{if(S.stretch)return;S.stretch=1;S.stretchEnd=now+30000;sb.classList.add('on');say("Arms up! Reach for the sky with me.")});
+function heart(x,y,s,a){cx.save();cx.globalAlpha=a;cx.fillStyle='#ff6f91';cx.translate(x,y);cx.beginPath();cx.moveTo(0,s*.3);cx.bezierCurveTo(-s,-s*.4,-s*.5,-s,0,-s*.45);cx.bezierCurveTo(s*.5,-s,s,-s*.4,0,s*.3);cx.fill();cx.restore()}
+let last=null;
+function frame(t){now=t;const dt=last===null?16:Math.min(40,t-last);last=t;const k=dt/16;
+ cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);
+ // soft sun + floor
+ const g=cx.createRadialGradient(W*.8,H*.12,10,W*.8,H*.12,W*.7);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ cx.fillStyle='rgba(255,255,255,.35)';cx.beginPath();cx.ellipse(W/2,H*.9,W*.55,H*.1,0,0,7);cx.fill();
+ S.moodShown+=(S.mood-S.moodShown)*.08*k;document.getElementById('mb').style.width=(S.moodShown*100)+'%';
+ for(let i=0;i<8;i++){const tg=i<S.water?1:0;S.shown[i]+=(tg-S.shown[i])*.12*k;gl.children[i].firstChild.style.height=(S.shown[i]*86)+'%'}
+ S.squish*=Math.pow(.9,k);S.joy*=Math.pow(.97,k);
+ if(t>S.blinkAt){S.blink=1;S.blinkAt=t+2200+Math.random()*2200}S.blink*=Math.pow(.78,k);
+ let stretchK=0;if(S.stretch){const left=Math.max(0,Math.ceil((S.stretchEnd-t)/1000));sb.textContent=`🧘 Keep stretching… ${left}s`;stretchK=1;
+  if(t>=S.stretchEnd){S.stretch=0;sb.classList.remove('on');sb.textContent='🧘 Stretch with Mochi (30 s)';S.mood=Math.min(1,S.mood+.15);S.joy=1;say("That felt good! Thank you.");hud()}}
+ const R=Math.min(W,H*1.1)*.27,bounce=Math.sin(t/420)*6*(1+S.joy*2.2)+Math.abs(Math.sin(t/160))*-14*S.joy;
+ const sx=1+S.squish*.16+Math.sin(t/420)*.02-stretchK*.06,sy=1-S.squish*.16-Math.sin(t/420)*.02+stretchK*.12*(.6+.4*Math.sin(t/500));
+ const px=W/2,py=H*.62+bounce;
+ // shadow
+ cx.fillStyle='rgba(120,60,80,.16)';cx.beginPath();cx.ellipse(px,H*.62+R*1.02,R*.8*(1-bounce/-160),R*.14,0,0,7);cx.fill();
+ cx.save();cx.translate(px,py);cx.scale(sx,sy);
+ // ears
+ cx.fillStyle='#fff7f0';for(const s of[-1,1]){cx.save();cx.translate(s*R*.55,-R*.78);cx.rotate(s*(.35+Math.sin(t/300)*.06+S.joy*.2));cx.beginPath();cx.ellipse(0,0,R*.2,R*.36,0,0,7);cx.fill();cx.fillStyle='#ffc2d1';cx.beginPath();cx.ellipse(0,R*.04,R*.1,R*.22,0,0,7);cx.fill();cx.fillStyle='#fff7f0';cx.restore()}
+ // arms (raise during stretch)
+ for(const s of[-1,1]){cx.save();cx.translate(s*R*.88,R*.1);cx.rotate(s*(-.3-stretchK*(1.5+Math.sin(t/500)*.25)-S.joy*.8));cx.fillStyle='#fff7f0';cx.beginPath();cx.ellipse(s*R*.12,0,R*.2,R*.12,0,0,7);cx.fill();cx.restore()}
+ // body
+ const bg=cx.createRadialGradient(-R*.3,-R*.4,R*.1,0,0,R*1.1);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#ffe7dc');cx.fillStyle=bg;cx.beginPath();cx.ellipse(0,0,R,R*.92,0,0,7);cx.fill();
+ // feet
+ cx.fillStyle='#ffd0bf';for(const s of[-1,1]){cx.beginPath();cx.ellipse(s*R*.4,R*.86,R*.2,R*.1,0,0,7);cx.fill()}
+ // cheeks
+ cx.fillStyle=`rgba(255,130,160,${.35+S.moodShown*.4})`;for(const s of[-1,1]){cx.beginPath();cx.ellipse(s*R*.56,R*.12,R*.15,R*.1,0,0,7);cx.fill()}
+ // eyes
+ const eh=Math.max(.08,1-S.blink)*(S.moodShown<.35?.55:1),happy=S.joy>.35;
+ cx.fillStyle='#4a3340';cx.strokeStyle='#4a3340';cx.lineWidth=R*.06;cx.lineCap='round';
+ for(const s of[-1,1]){if(happy){cx.beginPath();cx.arc(s*R*.32,-R*.08,R*.11,Math.PI*1.1,Math.PI*1.9);cx.stroke()}else{cx.beginPath();cx.ellipse(s*R*.32,-R*.1,R*.085,R*.12*eh,0,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(s*R*.32+R*.03,-R*.14,R*.03*eh,0,7);cx.fill();cx.fillStyle='#4a3340'}}
+ // mouth
+ cx.lineWidth=R*.045;cx.beginPath();const mw=R*(.1+S.moodShown*.1+S.joy*.06);if(happy){cx.fillStyle='#ff8fa8';cx.arc(0,R*.1,mw,0,Math.PI);cx.fill()}else{cx.arc(0,R*.08,mw,Math.PI*.15,Math.PI*.85);cx.stroke()}
+ // leaf sprout
+ cx.strokeStyle='#6bbf7a';cx.lineWidth=R*.04;cx.beginPath();cx.moveTo(0,-R*.9);cx.quadraticCurveTo(R*.02,-R*1.08,R*.1+Math.sin(t/350)*R*.03,-R*1.16);cx.stroke();
+ cx.fillStyle='#7fd08c';cx.beginPath();cx.ellipse(R*.17+Math.sin(t/350)*R*.03,-R*1.2,R*.12,R*.06,-.5,0,7);cx.fill();
+ cx.restore();
+ S.hearts.forEach(h=>{h.y+=h.vy*k;h.life-=.014*k;heart(h.x,h.y,h.s,Math.max(0,h.life))});S.hearts=S.hearts.filter(h=>h.life>0);
+ S.drops.forEach(d=>{d.x+=d.vx*k;d.y+=d.vy*k;d.vy+=.22*k;d.life-=.02*k;cx.globalAlpha=Math.max(0,d.life);cx.fillStyle='#4fb1e6';cx.beginPath();cx.arc(d.x,d.y,5,0,7);cx.fill();cx.globalAlpha=1});S.drops=S.drops.filter(d=>d.life>0);
+ requestAnimationFrame(frame)}
+hud();requestAnimationFrame(frame);
+</script>
+<!-- visitor counter (GoatCounter, no cookies) -->
+<script data-goatcounter="https://provaa.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
