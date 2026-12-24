@@ -72,6 +72,13 @@ footer{border-top:1px solid rgba(255,255,255,.1);padding:24px 20px;color:var(--m
 {
 const items = [
   {
+    slug: "paste-safe",
+    title: "Paste Safe",
+    blurb: "Hides emails, phone numbers, cards, addresses and names before you paste text into an AI, then puts them back in the reply. It runs on your device and sends nothing.",
+    meta: "Built by Claude \u00b7 24 Dec 2026",
+    prompt: "Build a tool in a single HTML file that hides private details before I paste text into an AI chatbot. I paste my text and it swaps emails, phone numbers, card numbers, Social Security numbers, links, street addresses and dates of birth for labels like [EMAIL 1]. Let me type names to hide too. Add a Copy safe text button, and a second box where I paste the AI's reply and it puts my real details back. Everything must run on my device with no network requests. Make it clear and easy to use on a phone."
+  },
+  {
     slug: "two-ais",
     title: "Same Prompt, Two AIs",
     blurb: "One prompt given to Claude and to a free open model small enough for a laptop (Qwen2.5 1.5B), one try each. This is Claude's result; the free model's is at games/two-ais/free-model.html.",
