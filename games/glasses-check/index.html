@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Glasses Check · spot camera glasses and know what to say</title>
+<style>
+:root{--bg:#160708;--panel:#220c0e;--line:#5a2226;--red:#ff4a4f;--yel:#ffd23f;--ink:#fff5f3;--mut:#d9b3af;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 40% at 50% 0,#451216 0,var(--bg) 100%) no-repeat var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--mut)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:26px;height:26px;flex:none;margin:2px 0 0;accent-color:var(--yel)}
+.chk b{display:block}.chk span{color:var(--mut);display:block;font-size:16px}
+.res{font-weight:700;color:var(--yel);margin:14px 0 0;min-height:52px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+button{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 18px;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer;background:transparent;color:var(--ink)}
+button[aria-pressed=true]{background:var(--red);color:#1a0506;border-color:var(--red)}
+.go{background:var(--yel);color:#1c0708;width:100%;border:0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.out{background:#120506;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:19px;margin-bottom:12px}
+ol{margin:0;padding-left:22px;color:var(--mut)}li{margin:8px 0}li b{color:var(--ink)}
+a{color:var(--yel)}.src{font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Glasses Check</h1>
+  <p>Think someone near you is wearing camera glasses? Check the signs, then pick what to say.</p>
+  <section>
+    <h2>1. Look for these</h2>
+    <label class="chk"><input type="checkbox"><span><b>A small round lens on the front</b>Often in a top corner of the frame, where a screw or logo would usually be.</span></label>
+    <label class="chk"><input type="checkbox"><span><b>A tiny light on the front</b>On Ray-Ban Meta glasses it signals that a photo or video is being taken.</span></label>
+    <label class="chk"><input type="checkbox"><span><b>Thick arms, and they tap them</b>The battery and controls are in the arms.</span></label>
+    <label class="chk"><input type="checkbox"><span><b>They talk to their glasses</b>For example, "Hey Meta".</span></label>
+    <p class="res" id="res" aria-live="polite">Tick what you can see.</p>
+  </section>
+  <section>
+    <h2>2. Say this</h2>
+    <div class="row" id="tones"></div>
+    <div class="out" id="say"></div>
+    <button class="go" id="copy">Copy it</button>
+  </section>
+  <section>
+    <h2>3. If the glasses are yours</h2>
+    <ol>
+      <li>Open the <b>Meta AI app</b> and find your voice interactions.</li>
+      <li><b>Delete</b> the recordings you don't want kept.</li>
+      <li>Check the glasses' <b>privacy settings</b>. What you can switch off depends on your country.</li>
+      <li>Around other people, <b>ask first</b>, or take them off.</li>
+    </ol>
+  </section>
+  <section class="src">
+    <h2>Where this comes from</h2>
+    <p>Meta's privacy policy for its glasses, in force since December 10, 2026: <a href="https://www.meta.com/legal/privacy-policy/">meta.com/legal/privacy-policy</a>. Ray-Ban's FAQ describes the front light.</p>
+    <p>None of these signs is proof. The light is described for photos and video, so no light doesn't mean nothing is being recorded. Laws on filming differ by place. This page is a guide, not legal advice.</p>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id), box=[...document.querySelectorAll('.chk input')];
+const R=["Tick what you can see.","One sign. It could be ordinary glasses, so ask kindly.","Two signs. Worth asking.","Three signs. They're probably camera glasses. Ask.","All four. Very likely camera glasses. Ask."];
+box.forEach(b=>b.onchange=()=>$('res').textContent=R[box.filter(x=>x.checked).length]);
+const S={"Friendly":"Hey, are those the ones with a camera? Would you mind not recording while we talk? Thanks.","Direct":"Please don't record me. If you already did, I'd like you to delete it.","With kids around":"There are kids here. Please take the camera glasses off, or put them away.","At work":"Before we start, can we keep recording devices off, glasses included? Some of this is confidential."};
+let cur;function pick(k){cur=S[k];$('say').textContent=cur;[...$('tones').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===k))}
+Object.keys(S).forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>pick(k);$('tones').append(b)});pick("Friendly");
+$('copy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(cur);ok=true}catch(e){const t=document.createElement('textarea');t.value=cur;document.body.append(t);t.select();ok=document.execCommand('copy');t.remove()}$('copy').textContent=ok?'Copied':'Press and hold the text to copy';setTimeout(()=>$('copy').textContent='Copy it',1800)};
+</script>
+</body>
+</html>
