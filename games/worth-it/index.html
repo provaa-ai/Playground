@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Worth It? · is your AI plan worth paying for</title>
+<style>
+:root{--bg:#160708;--panel:#220c0e;--line:#5a2226;--red:#ff4a4f;--yel:#ffd23f;--ink:#fff5f3;--mut:#d9b3af;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(90% 40% at 50% 0,#451216 0,var(--bg) 100%) no-repeat var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(32px,9vw,46px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 6px}
+p{margin:0 0 14px;color:var(--mut)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.chk{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--line);cursor:pointer}
+.chk input{width:26px;height:26px;flex:none;margin:2px 0 0;accent-color:var(--yel)}
+.chk b{display:block}.chk span{color:var(--mut);display:block;font-size:16px}
+.res{font-weight:700;color:var(--yel);margin:14px 0 0;min-height:52px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+button{min-height:48px;border:1px solid var(--line);border-radius:12px;padding:0 18px;font:700 16px/1.2 inherit;font-family:inherit;cursor:pointer;background:transparent;color:var(--ink)}
+button[aria-pressed=true]{background:var(--red);color:#1a0506;border-color:var(--red)}
+.go{background:var(--yel);color:#1c0708;width:100%;border:0}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.out{background:#120506;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:19px;margin-bottom:12px}
+ol{margin:0;padding-left:22px;color:var(--mut)}li{margin:8px 0}li b{color:var(--ink)}
+a{color:var(--yel)}.src{font-size:15px}
+.opt{display:grid;gap:10px;margin:12px 0}.opt button{width:100%;text-align:left;padding:12px 16px}
+.big{font-size:44px;font-weight:800;color:var(--yel);line-height:1.1;margin:6px 0}
+label.f{display:block;margin:16px 0 0;font-weight:700}label.f small{display:block;font-weight:400;color:var(--mut);font-size:15px}
+input[type=number],input[type=range]{width:100%;min-height:44px;font:700 20px system-ui;accent-color:var(--yel)}input[type=number]{background:#120506;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Worth It?</h1>
+  <p>Put in what you pay for an AI plan and how you really use it. See what each day you use it costs you.</p>
+  <section>
+    <h2>1. Your plan</h2>
+    <label class="f">What you pay a month ($)<input type="number" id="p" min="0" max="1000" step="1" value="20" inputmode="decimal"></label>
+    <label class="f">Days you use it in a week: <span id="dv"></span><input type="range" id="d" min="0" max="7" value="3"></label>
+    <label class="f">Minutes it saves you on one of those days: <span id="mv"></span><small>Be honest. Take off the time you spend fixing its mistakes.</small><input type="range" id="m" min="0" max="120" step="5" value="15"></label>
+  </section>
+  <section>
+    <h2>2. What do you use?</h2>
+    <label class="chk"><input type="checkbox" id="x"><span><b>Voice, pictures or the smarter models</b>On ChatGPT Plus these use up your shared allowance. Plain text chats on Instant don't.</span></label>
+    <label class="chk"><input type="checkbox" id="l"><span><b>I hit the limit most weeks</b>You'd see a message telling you to wait for a reset.</span></label>
+  </section>
+  <section aria-live="polite">
+    <h2>3. The answer</h2>
+    <div class="big" id="c"></div>
+    <p id="c2"></p>
+    <p class="res" id="v"></p>
+  </section>
+  <section>
+    <h2>How to check your ChatGPT allowance</h2>
+    <ol>
+      <li>Open <b>Settings</b>, then <b>Usage</b>.</li>
+      <li>Look at <b>both</b> numbers: five hours and weekly. You need some left in each.</li>
+      <li>Out of allowance? Switch to <b>Instant</b> for plain text chats.</li>
+    </ol>
+  </section>
+  <section class="src">
+    <h2>Where this comes from</h2>
+    <p>OpenAI's help page <a href="https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits">Understanding ChatGPT and Codex shared usage limits</a>, checked December 26, 2026. OpenAI is still rolling this out, so your account may look different.</p>
+    <p>The sum is simple: your price divided by the days you use it. It's a guide, not financial advice. Nothing you type leaves this page.</p>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function go(){
+  const p=Math.max(0,+$('p').value||0),d=+$('d').value,m=+$('m').value,days=d*52/12,h=days*m/60;
+  $('dv').textContent=d;$('mv').textContent=m;
+  $('c').textContent=days?'$'+(p/days).toFixed(2)+' a day used':'You are paying for nothing';
+  $('c2').textContent='That is $'+(p*12).toLocaleString('en-US',{maximumFractionDigits:2})+' a year'+(h?', and $'+(p/h).toFixed(2)+' for each hour it saves you.':'.');
+  const extra=$('x').checked,lim=$('l').checked;
+  $('v').textContent=!days||!m?'Cancel it for a month and see if you miss it.':!extra?'You mostly use plain text. Try the free version for two weeks before you pay again.':lim?'You use the paid parts and run out. Save them for the jobs that need them, and use Instant for the rest.':'You use the paid parts and stay inside the limit. If the hourly cost looks fair to you, keep it.';
+}
+['p','d','m','x','l'].forEach(i=>$(i).oninput=go);go();
+</script>
+</body>
+</html>
